@@ -1,0 +1,2183 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mécanique des Fluides Avancée — ENSA Fès</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f1117;
+  --surface: #161b27;
+  --card: #1c2333;
+  --border: rgba(99,130,255,0.15);
+  --accent: #6382ff;
+  --accent2: #38d9a9;
+  --accent3: #ff8c42;
+  --text: #e2e8f0;
+  --muted: #7a8599;
+  --formula-bg: #111827;
+  --green: #38d9a9;
+  --orange: #ff8c42;
+  --purple: #c084fc;
+  --red: #f87171;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; font-size:14px; display:flex; height:100vh; overflow:hidden; }
+
+/* SIDEBAR */
+#sidebar {
+  width:280px; min-width:280px;
+  background:var(--surface);
+  border-right:1px solid var(--border);
+  display:flex; flex-direction:column;
+  overflow:hidden;
+  transition: width .3s;
+}
+.sidebar-header {
+  padding:18px 16px 14px;
+  border-bottom:1px solid var(--border);
+  background: linear-gradient(135deg, rgba(99,130,255,0.1), rgba(56,217,169,0.05));
+}
+.sidebar-header h2 {
+  font-family:'Playfair Display',serif;
+  font-size:13px; color:var(--accent);
+  letter-spacing:0.03em;
+  margin-bottom:3px;
+}
+.sidebar-header p { font-size:10px; color:var(--muted); }
+.sidebar-search {
+  padding:10px 12px;
+  border-bottom:1px solid var(--border);
+}
+.sidebar-search input {
+  width:100%; padding:6px 10px;
+  background:var(--card); border:1px solid var(--border);
+  border-radius:6px; color:var(--text); font-size:12px; outline:none;
+  font-family:'Inter',sans-serif;
+}
+.sidebar-search input::placeholder { color:var(--muted); }
+.sidebar-nav { overflow-y:auto; flex:1; padding-bottom:16px; }
+.chapter-group { margin-top:8px; }
+.chapter-header {
+  padding:7px 14px;
+  font-size:10px; font-weight:600;
+  text-transform:uppercase; letter-spacing:0.1em;
+  color:var(--muted); cursor:pointer;
+  display:flex; align-items:center; gap:6px;
+  user-select:none;
+}
+.chapter-header:hover { color:var(--text); }
+.chapter-arrow { font-size:8px; transition:.2s; }
+.chapter-pages { overflow:hidden; }
+.nav-item {
+  padding:8px 14px 8px 28px;
+  font-size:12px; color:var(--muted);
+  cursor:pointer; border-left:2px solid transparent;
+  transition:.15s; line-height:1.35;
+  display:flex; align-items:flex-start; gap:7px;
+}
+.nav-item:hover { color:var(--text); background:rgba(99,130,255,0.05); }
+.nav-item.active {
+  color:var(--accent); border-left-color:var(--accent);
+  background:rgba(99,130,255,0.08); font-weight:500;
+}
+.nav-item .page-num {
+  font-family:'JetBrains Mono',monospace;
+  font-size:9px; color:var(--accent); opacity:0.6;
+  min-width:22px; margin-top:1px;
+}
+
+/* MAIN */
+#main { flex:1; display:flex; flex-direction:column; overflow:hidden; }
+.topbar {
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  padding:12px 24px;
+  display:flex; align-items:center; justify-content:space-between;
+  flex-shrink:0;
+}
+.topbar-left { display:flex; align-items:center; gap:12px; }
+.breadcrumb { font-size:12px; color:var(--muted); display:flex; align-items:center; gap:6px; }
+.breadcrumb span.current { color:var(--text); font-weight:500; }
+.page-nav { display:flex; gap:6px; }
+.page-btn {
+  padding:5px 12px;
+  background:var(--card); border:1px solid var(--border);
+  border-radius:5px; color:var(--text); font-size:12px;
+  cursor:pointer; transition:.15s; font-family:'Inter',sans-serif;
+}
+.page-btn:hover { background:rgba(99,130,255,0.12); border-color:var(--accent); }
+.progress-bar {
+  height:2px; background:var(--border);
+  position:relative; flex-shrink:0;
+}
+.progress-fill {
+  height:100%; background:linear-gradient(90deg, var(--accent), var(--accent2));
+  transition:width .4s ease;
+}
+
+/* CONTENT */
+#content {
+  flex:1; overflow-y:auto; padding:28px 32px;
+}
+.page-container { max-width:900px; margin:0 auto; }
+.page-header {
+  margin-bottom:24px;
+  padding-bottom:16px;
+  border-bottom:1px solid var(--border);
+}
+.page-tag {
+  display:inline-block;
+  font-family:'JetBrains Mono',monospace;
+  font-size:9px; padding:3px 8px;
+  border-radius:3px; margin-bottom:10px;
+  text-transform:uppercase; letter-spacing:0.1em;
+}
+.tag-theory { background:rgba(99,130,255,0.15); color:var(--accent); }
+.tag-formula { background:rgba(56,217,169,0.15); color:var(--accent2); }
+.tag-application { background:rgba(255,140,66,0.15); color:var(--orange); }
+.tag-example { background:rgba(192,132,252,0.15); color:var(--purple); }
+
+.page-title {
+  font-family:'Playfair Display',serif;
+  font-size:26px; font-weight:700;
+  line-height:1.2; color:var(--text);
+  margin-bottom:6px;
+}
+.page-subtitle { font-size:13px; color:var(--muted); }
+.page-num-badge {
+  display:inline-block;
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px; color:var(--muted);
+  border:1px solid var(--border);
+  padding:2px 7px; border-radius:3px; margin-left:10px;
+}
+
+/* CARDS */
+.card {
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:20px;
+  margin-bottom:16px;
+}
+.card.accent-left { border-left:3px solid var(--accent); }
+.card.accent-green { border-left:3px solid var(--accent2); }
+.card.accent-orange { border-left:3px solid var(--orange); }
+.card.accent-purple { border-left:3px solid var(--purple); }
+.card.accent-red { border-left:3px solid var(--red); }
+.card-title {
+  font-size:11px; font-weight:600;
+  text-transform:uppercase; letter-spacing:0.1em;
+  color:var(--accent); margin-bottom:12px;
+  display:flex; align-items:center; gap:7px;
+}
+.card-title.green { color:var(--accent2); }
+.card-title.orange { color:var(--orange); }
+.card-title.purple { color:var(--purple); }
+.card p { color:#c0cce0; line-height:1.7; font-size:13.5px; margin-bottom:8px; }
+.card p:last-child { margin-bottom:0; }
+.card ul { list-style:none; padding-left:0; }
+.card ul li { color:#c0cce0; line-height:1.7; font-size:13.5px; padding-left:16px; position:relative; margin-bottom:4px; }
+.card ul li::before { content:'→'; position:absolute; left:0; color:var(--accent); }
+.card ul.green li::before { color:var(--accent2); }
+.card ul.orange li::before { color:var(--orange); }
+
+/* FORMULA BOX */
+.formula-box {
+  background:var(--formula-bg);
+  border:1px solid rgba(99,130,255,0.2);
+  border-radius:8px;
+  padding:16px 20px;
+  margin:12px 0;
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+}
+.formula-box::before {
+  content:'';
+  position:absolute; top:0; left:0; right:0; height:1px;
+  background:linear-gradient(90deg, transparent, var(--accent), transparent);
+}
+.formula-box .formula {
+  font-family:'JetBrains Mono',monospace;
+  font-size:14px; color:#fff;
+  line-height:1.8;
+}
+.formula-box .formula-label {
+  font-size:10px; color:var(--muted); margin-top:6px;
+  font-style:italic;
+}
+.formula .highlight { color:var(--accent); }
+.formula .green { color:var(--accent2); }
+.formula .orange { color:var(--orange); }
+.formula .purple { color:var(--purple); }
+
+/* GRID LAYOUTS */
+.grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; }
+.mini-card {
+  background:var(--formula-bg); border:1px solid var(--border);
+  border-radius:8px; padding:14px;
+  text-align:center;
+}
+.mini-card .val {
+  font-family:'JetBrains Mono',monospace;
+  font-size:13px; color:var(--accent2); margin-bottom:4px;
+}
+.mini-card .label { font-size:11px; color:var(--muted); }
+
+/* TOGGLE BUTTONS */
+.btn-group { display:flex; gap:8px; margin:14px 0 0; flex-wrap:wrap; }
+.toggle-btn {
+  padding:7px 16px;
+  border-radius:6px; font-size:12px; font-weight:500;
+  cursor:pointer; transition:.2s;
+  font-family:'Inter',sans-serif;
+  display:flex; align-items:center; gap:6px;
+  border:none; outline:none;
+}
+.btn-explication {
+  background:rgba(99,130,255,0.12);
+  color:var(--accent); border:1px solid rgba(99,130,255,0.3);
+}
+.btn-explication:hover { background:rgba(99,130,255,0.22); }
+.btn-exemple {
+  background:rgba(255,140,66,0.12);
+  color:var(--orange); border:1px solid rgba(255,140,66,0.3);
+}
+.btn-exemple:hover { background:rgba(255,140,66,0.22); }
+.btn-formule {
+  background:rgba(56,217,169,0.12);
+  color:var(--accent2); border:1px solid rgba(56,217,169,0.3);
+}
+.btn-formule:hover { background:rgba(56,217,169,0.22); }
+.btn-quiz {
+  background:rgba(192,132,252,0.12);
+  color:var(--purple); border:1px solid rgba(192,132,252,0.3);
+}
+.btn-quiz:hover { background:rgba(192,132,252,0.22); }
+
+/* EXPANDABLE PANELS */
+.expand-panel {
+  border:1px solid var(--border);
+  border-radius:8px; overflow:hidden;
+  margin-top:12px;
+  display:none;
+}
+.expand-panel.open { display:block; }
+.expand-inner { padding:18px; background:rgba(0,0,0,0.2); }
+.expand-inner p, .expand-inner li { color:#c0cce0; line-height:1.7; font-size:13px; }
+.expand-inner ul { list-style:none; padding-left:0; }
+.expand-inner ul li { padding-left:16px; position:relative; margin-bottom:5px; }
+.expand-inner ul li::before { content:'•'; position:absolute; left:4px; color:var(--accent2); }
+.expand-inner h4 { color:var(--accent2); font-size:12px; margin-bottom:8px; margin-top:12px; text-transform:uppercase; letter-spacing:0.06em; }
+.expand-inner h4:first-child { margin-top:0; }
+
+/* STEPS */
+.steps { display:flex; flex-direction:column; gap:0; }
+.step {
+  display:flex; gap:14px; padding:10px 0;
+  position:relative;
+}
+.step:not(:last-child)::after {
+  content:''; position:absolute;
+  left:14px; top:34px; bottom:-2px; width:1px;
+  background:rgba(99,130,255,0.2);
+}
+.step-num {
+  width:28px; height:28px; border-radius:50%;
+  background:rgba(99,130,255,0.12); border:1px solid var(--accent);
+  display:flex; align-items:center; justify-content:center;
+  font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--accent);
+  flex-shrink:0;
+}
+.step-content { font-size:13px; color:#c0cce0; line-height:1.6; padding-top:4px; }
+.step-content strong { color:var(--text); display:block; margin-bottom:2px; }
+
+/* TABLE */
+.data-table { width:100%; border-collapse:collapse; font-size:12px; }
+.data-table th {
+  background:rgba(99,130,255,0.1); color:var(--accent);
+  padding:8px 12px; text-align:left; font-weight:600;
+  font-size:11px; text-transform:uppercase; letter-spacing:0.06em;
+  border-bottom:1px solid var(--border);
+}
+.data-table td {
+  padding:8px 12px; border-bottom:1px solid rgba(255,255,255,0.04);
+  color:#c0cce0;
+}
+.data-table td:first-child { font-family:'JetBrains Mono',monospace; color:var(--accent2); }
+.data-table tr:hover td { background:rgba(99,130,255,0.03); }
+
+/* HIGHLIGHT BOX */
+.highlight-box {
+  background:rgba(56,217,169,0.07);
+  border:1px solid rgba(56,217,169,0.2);
+  border-radius:8px; padding:14px 16px; margin:12px 0;
+}
+.highlight-box.blue {
+  background:rgba(99,130,255,0.07); border-color:rgba(99,130,255,0.2);
+}
+.highlight-box.orange {
+  background:rgba(255,140,66,0.07); border-color:rgba(255,140,66,0.2);
+}
+.highlight-box.red {
+  background:rgba(248,113,113,0.07); border-color:rgba(248,113,113,0.2);
+}
+.highlight-box p { color:#c0cce0; line-height:1.65; font-size:13px; }
+.highlight-box strong { color:var(--accent2); }
+.highlight-box.blue strong { color:var(--accent); }
+.highlight-box.orange strong { color:var(--orange); }
+
+/* QUIZ */
+.quiz-option {
+  padding:10px 14px; border-radius:6px;
+  border:1px solid var(--border); margin-bottom:8px;
+  cursor:pointer; transition:.2s; font-size:13px; color:#c0cce0;
+  background:var(--formula-bg);
+}
+.quiz-option:hover { border-color:var(--accent); background:rgba(99,130,255,0.05); }
+.quiz-option.correct { border-color:var(--accent2); background:rgba(56,217,169,0.08); color:var(--accent2); }
+.quiz-option.wrong { border-color:var(--red); background:rgba(248,113,113,0.08); color:var(--red); }
+.quiz-feedback { font-size:12px; margin-top:6px; padding:8px 12px; border-radius:6px; display:none; }
+.quiz-feedback.show { display:block; }
+.quiz-feedback.correct { background:rgba(56,217,169,0.1); color:var(--accent2); }
+.quiz-feedback.wrong { background:rgba(248,113,113,0.1); color:var(--red); }
+
+/* DIAGRAM */
+.diagram-container {
+  background:var(--formula-bg); border:1px solid var(--border);
+  border-radius:8px; padding:16px; margin:12px 0;
+  overflow-x:auto;
+}
+
+/* SIDEBAR SCROLLBAR */
+.sidebar-nav::-webkit-scrollbar { width:4px; }
+.sidebar-nav::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
+#content::-webkit-scrollbar { width:6px; }
+#content::-webkit-scrollbar-thumb { background:rgba(99,130,255,0.2); border-radius:3px; }
+
+/* TAG COLORS */
+.tag { display:inline-block; font-size:10px; padding:2px 7px; border-radius:3px; margin-right:4px; font-weight:500; }
+.tag-blue { background:rgba(99,130,255,0.15); color:var(--accent); }
+.tag-green { background:rgba(56,217,169,0.15); color:var(--accent2); }
+.tag-orange { background:rgba(255,140,66,0.15); color:var(--orange); }
+
+/* Responsive collapse for small screens */
+@media(max-width:768px) {
+  #sidebar { width:220px; min-width:220px; }
+}
+
+.nota-bene {
+  background:rgba(192,132,252,0.08);
+  border-left:3px solid var(--purple);
+  padding:12px 16px; border-radius:0 6px 6px 0;
+  margin:12px 0; font-size:13px; color:#c0cce0; line-height:1.6;
+}
+.nota-bene strong { color:var(--purple); }
+
+/* Two-column layout for conditions */
+.two-col { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+/* Reynolds scale */
+.reynolds-scale {
+  display:flex; border-radius:6px; overflow:hidden;
+  margin:10px 0; height:36px;
+}
+.re-lam { flex:2; background:rgba(56,217,169,0.2); display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--accent2); font-weight:600; }
+.re-trans { flex:1; background:rgba(255,140,66,0.2); display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--orange); font-weight:600; }
+.re-turb { flex:3; background:rgba(248,113,113,0.2); display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--red); font-weight:600; }
+
+.chapter-divider { height:1px; background:var(--border); margin:6px 14px; }
+
+/* COURSE SOURCE IMAGES */
+.course-images-wrap p { color:#c0cce0; font-size:12px; margin-bottom:12px; }
+.course-images-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(210px, 1fr));
+  gap:10px;
+}
+.course-image-item {
+  margin:0;
+  background:var(--formula-bg);
+  border:1px solid var(--border);
+  border-radius:8px;
+  overflow:hidden;
+}
+.course-image-item img {
+  display:block;
+  width:100%;
+  height:auto;
+  cursor:zoom-in;
+}
+.course-image-item figcaption {
+  padding:8px 10px;
+  font-size:11px;
+  color:var(--muted);
+  border-top:1px solid rgba(255,255,255,0.04);
+}
+.course-image-hover-preview {
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  background:rgba(8,10,16,0.92);
+  pointer-events:none;
+}
+.course-image-hover-preview.show { display:flex; }
+.course-image-hover-preview img {
+  max-width:96vw;
+  max-height:96vh;
+  width:auto;
+  height:auto;
+  object-fit:contain;
+  border-radius:10px;
+  border:1px solid var(--border);
+  box-shadow:0 18px 60px rgba(0,0,0,0.55);
+}
+
+@media(max-width:768px) {
+  .course-images-grid { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div class="sidebar-header">
+    <h2>Mécanique des Fluides Avancée</h2>
+    <p>Génie Énergétique · ENSA Fès · 2025/2026</p>
+  </div>
+  <div class="sidebar-search">
+    <input type="text" id="searchInput" placeholder="🔍  Rechercher un concept..." oninput="filterNav(this.value)">
+  </div>
+  <nav class="sidebar-nav" id="sidebarNav">
+    <!-- Generated by JS -->
+  </nav>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="breadcrumb">
+        <span id="breadChapter">Chapitre 1</span>
+        <span>›</span>
+        <span class="current" id="breadPage">Introduction</span>
+      </div>
+    </div>
+    <div class="page-nav">
+      <button class="page-btn" onclick="prevPage()">← Précédent</button>
+      <span style="font-size:11px;color:var(--muted);align-self:center;padding:0 6px;" id="pageCounter">1 / 28</span>
+      <button class="page-btn" onclick="nextPage()">Suivant →</button>
+    </div>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  <div id="content">
+    <div class="page-container" id="pageContent"></div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────────────────────
+// DATA: ALL PAGES (covering all 55 slides)
+// ─────────────────────────────────────────────────────────────
+const chapters = [
+  {
+    title: "Introduction",
+    pages: [
+      {
+        id: 0, pages: "1–2",
+        title: "Plan du cours",
+        tag: "theory",
+        chapter: "Introduction",
+        content: () => `
+<div class="page-header">
+  <span class="page-tag tag-theory">Cours · Pages 1–2</span>
+  <h1 class="page-title">Mécanique des Fluides Avancée <span class="page-num-badge">ENSA Fès</span></h1>
+  <p class="page-subtitle">Pr. Salma OUHAIBI · Génie Énergétique & Systèmes Intelligents · 2025/2026</p>
+</div>
+<div class="card accent-left">
+  <div class="card-title">📋 Plan du cours</div>
+  <div class="steps">
+    ${[["1","Rappels sur la mécanique des fluides parfaits","Bernoulli, écoulements irrotationnels"],["2","Équations générales de Navier-Stokes","Fluides réels, viscosité, tenseur des contraintes"],["3","Résolution de cas types N-S","Couette, Poiseuille, Taylor-Couette"],["4","Pertes de charge","Régimes laminaire / turbulent, corrélations"],["5","Analyse adimensionnelle et similitude","Nombres adimensionnels, Pi-théorème"],["6","Théorie des couches limites","Profil de vitesse, épaisseur, gradient de pression"],["7","Écoulements compressibles","Ondes de choc, nombre de Mach"]].map(([n,t,d])=>`
+    <div class="step">
+      <div class="step-num">${n}</div>
+      <div class="step-content"><strong>${t}</strong>${d}</div>
+    </div>`).join('')}
+  </div>
+</div>
+<div class="grid-2">
+  <div class="card accent-green">
+    <div class="card-title green">🎯 Objectifs pédagogiques</div>
+    <ul class="green">
+      <li>Maîtriser les équations de Navier-Stokes</li>
+      <li>Résoudre des problèmes d'écoulements visqueux</li>
+      <li>Appliquer l'analyse dimensionnelle</li>
+      <li>Comprendre les couches limites</li>
+    </ul>
+  </div>
+  <div class="card accent-orange">
+    <div class="card-title orange">📚 Prérequis</div>
+    <ul class="orange">
+      <li>Mécanique des fluides de base</li>
+      <li>Calcul différentiel et vectoriel</li>
+      <li>Mécanique du point</li>
+      <li>Thermodynamique de base</li>
+    </ul>
+  </div>
+</div>
+<div class="btn-group">
+  <button class="toggle-btn btn-explication" onclick="togglePanel('p0-exp')">📖 Explication du programme</button>
+</div>
+<div class="expand-panel" id="p0-exp">
+  <div class="expand-inner">
+    <h4>Structure du cours</h4>
+    <p>Ce cours est divisé en 7 chapitres progressifs qui couvrent la mécanique des fluides réels et avancée. On part des rappels sur les fluides parfaits (sans viscosité), puis on introduit la viscosité et on dérive les équations de Navier-Stokes, fondement de la MDF moderne.</p>
+    <h4>Importance industrielle</h4>
+    <p>Ces équations sont utilisées dans la simulation numérique (CFD) pour concevoir des turbines, des échangeurs de chaleur, des aéronefs, et dans le génie énergétique pour optimiser les systèmes thermiques.</p>
+  </div>
+</div>`
+      }
+    ]
+  },
+  {
+    title: "Dérivée Particulaire & Accélération",
+    pages: [
+      {
+        id: 1, pages: "3–4",
+        title: "Dérivée particulaire",
+        tag: "theory",
+        chapter: "Chap. 1",
+        content: () => `
+<div class="page-header">
+  <span class="page-tag tag-theory">Théorie · Pages 3–4</span>
+  <h1 class="page-title">Dérivée particulaire et champ d'accélération</h1>
+  <p class="page-subtitle">Descriptions Lagrangienne vs Eulérienne</p>
+</div>
+<div class="card accent-left">
+  <div class="card-title">🔵 Deux descriptions du mouvement</div>
+  <div class="grid-2">
+    <div class="mini-card">
+      <div style="color:var(--accent);font-weight:600;margin-bottom:6px;font-size:12px;">🏃 Description Lagrangienne</div>
+      <p style="font-size:12px;color:#c0cce0;line-height:1.6;">On <strong style="color:var(--accent)">suit</strong> la particule dans son mouvement. Variation de <em>f</em> observée par un observateur se déplaçant avec l'écoulement.</p>
+    </div>
+    <div class="mini-card">
+      <div style="color:var(--accent2);font-weight:600;margin-bottom:6px;font-size:12px;">📍 Description Eulérienne</div>
+      <p style="font-size:12px;color:#c0cce0;line-height:1.6;">On observe depuis un point <strong style="color:var(--accent2)">fixe</strong> de l'espace. On s'intéresse aux champs (vitesse, pression) en chaque point.</p>
+    </div>
+  </div>
+</div>
+<div class="formula-box">
+  <div class="formula">
+    <span class="highlight">Df/Dt</span> = <span class="orange">∂f/∂t</span> + u·<span class="green">∂f/∂x</span> + v·<span class="green">∂f/∂y</span> + w·<span class="green">∂f/∂z</span>
+  </div>
+  <div class="formula-label">Dérivée substantielle (particulaire, matérielle) de f en 3D</div>
+</div>
+<div class="formula-box">
+  <div class="formula">
+    <span class="highlight">Df/Dt</span> = <span class="orange">∂f/∂t</span> + <span class="green">V⃗ · ∇f</span>
+  </div>
+  <div class="formula-label">Forme vectorielle compacte</div>
+</div>
+<div class="grid-2">
+  <div class="highlight-box blue">
+    <p><strong>Terme Eulérien ∂f/∂t</strong><br>Variation temporelle de f à un point fixe dans l'espace (régime transitoire)</p>
+  </div>
+  <div class="highlight-box">
+    <p><strong>Terme convectif V⃗·∇f</strong><br>Variation de f causée par le déplacement de la particule d'un point à l'autre du domaine</p>
+  </div>
+</div>
+<div class="highlight-box orange">
+  <p><strong>Remarque fondamentale :</strong> D/Dt ≠ ∂/∂t et en régime permanent ∂f/∂t = 0, mais Df/Dt ≠ 0 (la particule se déplace !)</p>
+</div>
+<div class="btn-group">
+  <button class="toggle-btn btn-explication" onclick="togglePanel('p1-exp')">📖 Explication détaillée</button>
+  <button class="toggle-btn btn-exemple" onclick="togglePanel('p1-ex')">🧪 Exemple</button>
+  <button class="toggle-btn btn-quiz" onclick="togglePanel('p1-quiz')">❓ Quiz</button>
+</div>
+<div class="expand-panel" id="p1-exp"><div class="expand-inner">
+  <h4>Pourquoi deux descriptions ?</h4>
+  <p>En mécanique du point, on suit naturellement une particule (Lagrange). Mais pour les fluides, avec un nombre infini de particules, on préfère décrire le champ en chaque point fixe (Euler). La dérivée particulaire relie ces deux points de vue.</p>
+  <h4>Signification physique</h4>
+  <ul><li>La dérivée substantielle mesure la variation de toute quantité scalaire (T, ρ, p) ou vectorielle (V⃗) suivie le long de la trajectoire d'une particule fluide</li><li>Le terme ∂f/∂t représente la non-stationnarité locale</li><li>V⃗·∇f représente le transport de la propriété par convection</li></ul>
+  <h4>Définitions utiles</h4>
+  <ul><li>V⃗ = u·î + v·ĵ + w·k̂ (vecteur vitesse)</li><li>∇f = (∂f/∂x)î + (∂f/∂y)ĵ + (∂f/∂z)k̂ (gradient de f)</li></ul>
+</div></div>
+<div class="expand-panel" id="p1-ex"><div class="expand-inner">
+  <h4>Exemple : Température dans un convergent</h4>
+  <p>Un fluide s'écoule en régime <em>permanent</em> dans un tube convergent. La température T est plus chaude à l'entrée qu'à la sortie.</p>
+  <ul>
+    <li>∂T/∂t = 0 (régime permanent, pas de variation en un point fixe)</li>
+    <li>Pourtant DT/Dt ≠ 0 : une particule qui se déplace dans le convergent ressent une variation de T !</li>
+    <li>DT/Dt = V⃗·∇T ≠ 0 car la température varie spatialement</li>
+  </ul>
+  <h4>Calcul explicite</h4>
+  <p>Si T(x) = T₀ - αx (décroît linéairement) et u = u₀ (uniforme) : DT/Dt = u·∂T/∂x = u₀·(-α) = -αu₀ < 0 (particule se refroidit en avançant)</p>
+</div></div>
+<div class="expand-panel" id="p1-quiz"><div class="expand-inner">
+  <h4>❓ Question</h4>
+  <p>En régime permanent (∂/∂t = 0), la dérivée particulaire Df/Dt est-elle nécessairement nulle ?</p>
+  <div class="quiz-option" onclick="checkQuiz(this,'wrong','p1-qf')">Oui, car ∂/∂t = 0 implique Df/Dt = 0</div>
+  <div class="quiz-option" onclick="checkQuiz(this,'correct','p1-qf')">Non, il reste le terme convectif V⃗·∇f qui peut être non nul</div>
+  <div class="quiz-feedback correct" id="p1-qf">✅ Correct ! Même en régime permanent, une particule en mouvement peut traverser des zones de propriétés différentes. Df/Dt = V⃗·∇f ≠ 0 si le champ est spatialement non uniforme.</div>
+</div></div>`
+      },
+      {
+        id: 2, pages: "5–7",
+        title: "Champ d'accélération",
+        tag: "formula",
+        chapter: "Chap. 1",
+        content: () => `
+<div class="page-header">
+  <span class="page-tag tag-formula">Formules · Pages 5–7</span>
+  <h1 class="page-title">Champ d'accélération</h1>
+  <p class="page-subtitle">Accélération locale, convective, et décomposition du mouvement</p>
+</div>
+<div class="card accent-left">
+  <div class="card-title">⚡ Champ d'accélération (dérivée particulaire de V⃗)</div>
+  <p>Le champ d'accélération Γ⃗ est la dérivée particulaire du vecteur vitesse :</p>
+</div>
+<div class="formula-box">
+  <div class="formula">
+    Γ⃗ = <span class="highlight">DV⃗/Dt</span> = <span class="orange">∂V⃗/∂t</span> + <span class="green">V⃗·gradV⃗</span>
+  </div>
+  <div class="formula-label">Accélération totale = Accélération locale + Accélération convective</div>
+</div>
+<div class="grid-2">
+  <div class="highlight-box blue">
+    <p><strong>Accélération locale ∂V⃗/∂t</strong><br>Variation temporelle de la vitesse en un point fixe. Non nulle si l'écoulement est <em>transitoire</em>.</p>
+  </div>
+  <div class="highlight-box">
+    <p><strong>Accélération convective V⃗·gradV⃗</strong><br>Liée au gradient spatial de vitesse. Non nulle si l'écoulement est <em>non uniforme</em> (convergent, divergent…)</p>
+  </div>
+</div>
+<div class="card accent-green">
+  <div class="card-title green">🔵 Composantes en coordonnées cartésiennes</div>
+  <div class="formula-box" style="text-align:left;">
+    <div class="formula" style="line-height:2.2;font-size:12px;">
+      Γₓ = ∂u/∂t + u·∂u/∂x + v·∂u/∂y + w·∂u/∂z<br>
+      Γᵧ = ∂v/∂t + u·∂v/∂x + v·∂v/∂y + w·∂v/∂z<br>
+      Γᵤ = ∂w/∂t + u·∂w/∂x + v·∂w/∂y + w·∂w/∂z
+    </div>
+  </div>
+</div>
+<div class="card accent-orange">
+  <div class="card-title orange">🔄 Décomposition du mouvement</div>
+  <div class="formula-box">
+    <div class="formula">
+      a⃗ = dV⃗/dt = <span class="orange">∂V⃗/∂t</span> + <span class="highlight">rot(V⃗)∧V⃗</span> + <span class="green">grad(V²/2)</span>
+    </div>
+    <div class="formula-label">Translation + Rotation + Déformation</div>
+  </div>
+  <p>Tout élément de volume en mouvement subit : translation, rotation et déformation.</p>
+</div>
+<div class="btn-group">
+  <button class="toggle-btn btn-explication" onclick="togglePanel('p2-exp')">📖 Explication détaillée</button>
+  <button class="toggle-btn btn-exemple" onclick="togglePanel('p2-ex')">🧪 Exemple : Convergent</button>
+</div>
+<div class="expand-panel" id="p2-exp"><div class="expand-inner">
+  <h4>Rôle de l'accélération convective</h4>
+  <p>L'accélération convective est le terme non-linéaire de Navier-Stokes. Elle est responsable de la complexité mathématique des équations. Même en régime permanent (∂V/∂t=0), un fluide peut avoir une accélération non nulle si sa vitesse varie dans l'espace.</p>
+  <h4>Décomposition de Cauchy-Stokes</h4>
+  <ul>
+    <li><strong>Translation :</strong> déplacement global de la particule</li>
+    <li><strong>Rotation :</strong> rotation d'un corps rigide, lié au rotationnel rot(V⃗)</li>
+    <li><strong>Déformation :</strong> changement de forme, lié au tenseur des taux de déformation D̄</li>
+  </ul>
+  <p>Cette décomposition est fondamentale pour établir la loi de comportement des fluides newtoniens.</p>
+</div></div>
+<div class="expand-panel" id="p2-ex"><div class="expand-inner">
+  <h4>Exemple : Convergent plan (régime permanent)</h4>
+  <p>Un fluide incompressible s'écoule dans un convergent. La section diminue de S₁ à S₂ (S₂ &lt; S₁).</p>
+  <ul>
+    <li>Par continuité : v₁·S₁ = v₂·S₂ → v₂ = v₁·S₁/S₂ > v₁</li>
+    <li>∂V/∂t = 0 (régime permanent)</li>
+    <li>Mais Γₓ = u·∂u/∂x ≠ 0 car la vitesse augmente dans le sens x</li>
+    <li>Il y a donc une accélération convective non nulle</li>
+  </ul>
+  <p>→ <strong>Conclusion :</strong> un écoulement permanent peut avoir une accélération non nulle. L'accélération convective V·gradV est le terme clé.</p>
+</div></div>`
+      }
+    ]
+  },
+  {
+    title: "Analyse Vectorielle & Volume de Contrôle",
+    pages: [
+      {
+        id: 3, pages: "8",
+        title: "Calcul indiciel d'Einstein",
+        tag: "theory",
+        chapter: "Chap. 1",
+        content: () => `
+<div class="page-header">
+  <span class="page-tag tag-theory">Théorie · Page 8</span>
+  <h1 class="page-title">Rappels d'analyse vectorielle et calcul indiciel</h1>
+  <p class="page-subtitle">Convention de sommation d'Einstein — notation compacte</p>
+</div>
+<div class="card accent-left">
+  <div class="card-title">📐 Convention d'Einstein</div>
+  <p>Tout indice répété deux fois dans un monôme implique une sommation sur cet indice (indice muet).</p>
+  <div class="formula-box">
+    <div class="formula">
+      V⃗ = Vᵢnᵢ = <span class="highlight">Σᵢ₌₁³ Vᵢnᵢ</span>
+    </div>
+    <div class="formula-label">L'indice i apparaît deux fois → sommation automatique</div>
+  </div>
+</div>
+<div class="card accent-green">
+  <div class="card-title green">🔢 Applications pratiques</div>
+  <table class="data-table">
+    <tr><th>Expression</th><th>Signification</th><th>Développement</th></tr>
+    <tr><td>Vᵢnᵢ</td><td>Produit scalaire V⃗·n⃗</td><td>V₁n₁ + V₂n₂ + V₃n₃</td></tr>
+    <tr><td>∂Vᵢ/∂xᵢ</td><td>Divergence div V⃗</td><td>∂u/∂x + ∂v/∂y + ∂w/∂z</td></tr>
+    <tr><td>Aᵢⱼ Bⱼ</td><td>Produit matrice-vecteur</td><td>Σⱼ Aᵢⱼ Bⱼ pour chaque i</td></tr>
+    <tr><td>δᵢⱼ</td><td>Delta de Kronecker</td><td>1 si i=j, 0 sinon</td></tr>
+  </table>
+</div>
+<div class="nota-bene">
+  <strong>⚠️ Restriction :</strong> La convention d'Einstein n'est valable que pour des repères cartésiens orthonormés. Pour les coordonnées cylindriques ou sphériques, des formes modifiées doivent être utilisées.
+</div>
+<div class="btn-group">
+  <button class="toggle-btn btn-explication" onclick="togglePanel('p3-exp')">📖 Pourquoi cette notation ?</button>
+  <button class="toggle-btn btn-exemple" onclick="togglePanel('p3-ex')">🧪 Exercice</button>
+</div>
+<div class="expand-panel" id="p3-exp"><div class="expand-inner">
+  <h4>Avantages du calcul indiciel</h4>
+  <p>Les équations de Navier-Stokes en notation classique occupent plusieurs lignes. En notation indicielle, elles s'écrivent en une seule ligne : ρ(∂Vᵢ/∂t + Vⱼ∂Vᵢ/∂xⱼ) = -∂p/∂xᵢ + μ∂²Vᵢ/∂xⱼ∂xⱼ + ρgᵢ</p>
+  <h4>Delta de Kronecker δᵢⱼ</h4>
+  <ul><li>δᵢⱼ = 1 si i = j, δᵢⱼ = 0 si i ≠ j</li><li>Représente le tenseur identité</li><li>Utilisé pour écrire la pression dans le tenseur des contraintes : σᵢⱼ = -pδᵢⱼ + τᵢⱼ</li></ul>
+</div></div>
+<div class="expand-panel" id="p3-ex"><div class="expand-inner">
+  <h4>Écrire en notation indicielle</h4>
+  <p>Expression : ∂u/∂x + ∂v/∂y + ∂w/∂z (divergence de V⃗)</p>
+  <p>→ En notation indicielle : <strong>∂Vᵢ/∂xᵢ</strong> (ou ∂ᵢVᵢ)</p>
+  <p>Expression : σₓₓ + σᵧᵧ + σᵤᵤ (trace du tenseur)</p>
+  <p>→ En notation indicielle : <strong>σᵢᵢ</strong> (somme sur i)</p>
+</div></div>`
+      },
+      {
+        id: 4, pages: "9–10",
+        title: "Volume de contrôle",
+        tag: "theory",
+        chapter: "Chap. 1",
+        content: () => `
+<div class="page-header">
+  <span class="page-tag tag-theory">Méthode · Pages 9–10</span>
+  <h1 class="page-title">Méthode d'analyse d'un problème de MDF</h1>
+  <p class="page-subtitle">Volume de contrôle — trois approches fondamentales</p>
+</div>
+<div class="card accent-left">
+  <div class="card-title">📦 Volume de contrôle (VC)</div>
+  <p>Un volume de contrôle est un volume <em>imaginaire</em> fixé dans l'espace, à travers lequel le fluide peut s'écouler librement. C'est la base de l'analyse en MDF.</p>
+  <div class="highlight-box blue">
+    <p><strong>Définition :</strong> En MDF, le système est le fluide contenu dans le volume de contrôle à un instant donné. L'enveloppe du VC est la <strong>surface de contrôle (SC)</strong>, qui peut être fixe ou mobile.</p>
+  </div>
+</div>
+<div class="card accent-green">
+  <div class="card-title green">⚙️ Trois méthodes d'analyse</div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content"><strong>Analyse intégrale (Volume de contrôle)</strong>Comportement global de l'écoulement — flux entrant/sortant. Exemple : vitesse moyenne à l'entrée/sortie d'une conduite.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content"><strong>Analyse différentielle (Système infinitésimal)</strong>Comportement détaillé, point par point. Conduit aux équations de Navier-Stokes. Exemple : étude de turbulence, profils de vitesse.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-content"><strong>Analyse dimensionnelle</strong>Étude expérimentale, similitude géométrique et cinématique. Exemple : nombre de Reynolds, maquettes.</div>
+    </div>
+  </div>
+</div>
+<div class="nota-bene">
+  <strong>Avantage du VC fixe :</strong> on se concentre sur les flux de masse, de quantité de mouvement et d'énergie à travers la surface de contrôle. Le bilan s'écrit : (accumulation dans VC) = (flux entrant) - (flux sortant) + (termes sources).
+</div>
+<div class="btn-group">
+  <button class="toggle-btn btn-explication" onclick="togglePanel('p4-exp')">📖 Quand utiliser quelle approche ?</button>
+</div>
+<div class="expand-panel" id="p4-exp"><div class="expand-inner">
+  <h4>Choix de la méthode</h4>
+  <ul>
+    <li><strong>Analyse intégrale :</strong> quand on cherche des grandeurs globales (débit, force résultante, puissance). C'est la méthode la plus simple, souvent suffisante pour les calculs d'ingénierie.</li>
+    <li><strong>Analyse différentielle :</strong> quand on veut le champ complet de vitesse et de pression (profil de vitesse, zones de recirculation). Nécessite la résolution des équations de Navier-Stokes.</li>
+    <li><strong>Analyse dimensionnelle :</strong> quand on veut extrapoler des résultats expérimentaux à d'autres échelles (similitude). Utilisée pour concevoir des maquettes d'essai.</li>
+  </ul>
+</div></div>`
+      },
+      {
+        id: 5, pages: "11",
+        title: "Théorème de Reynolds",
+        tag: "formula",
+        chapter: "Chap. 1",
+        content: () => `
+<div class="page-header">
+  <span class="page-tag tag-formula">Théorème · Page 11</span>
+  <h1 class="page-title">Théorème de Reynolds (Transport)</h1>
+  <p class="page-subtitle">Lier les dérivées d'intégrales aux champs locaux</p>
+</div>
+<div class="card accent-left">
+  <div class="card-title">⚖️ Énoncé du théorème de Reynolds</div>
+  <p>Soit f(x⃗,t) une fonction définie sur le volume de contrôle Vc fixe de surface Σ :</p>
+</div>
+<div class="formula-box">
+  <div class="formula">
+    <span class="highlight">d/dt ∫∫∫_Vc f(x⃗,t) dV</span> = ∫∫∫_Vc <span class="orange">∂f/∂t</span> dV + ∬_Σ <span class="green">f(x⃗,t) u⃗·n⃗ dS</span>
+  </div>
+  <div class="formula-label">Taux de variation = Intégrale de la variation temporelle + Flux à travers Σ</div>
+</div>
+<div class="formula-box">
+  <div class="formula">
+    <span class="highlight">d/dt ∫∫∫_V f dV</span> = ∫∫∫_V [<span class="orange">∂f/∂t</span> + <span class="green">div(f·u⃗)</span>] dV
+  </div>
+  <div class="formula-label">Forme locale (après divergence theorem)</div>
+</div>
+<div class="grid-2">
+  <div class="highlight-box blue">
+    <p><strong>1er terme :</strong> Variation temporelle de f intégrée sur tout le volume de contrôle (terme d'accumulation)</p>
+  </div>
+  <div class="highlight-box">
+    <p><strong>2ème terme :</strong> Flux net de f à travers la surface de contrôle (convection à travers les frontières)</p>
+  </div>
+</div>
+<div class="card accent-orange">
+  <div class="card-title orange">📐 Application vectorielle</div>
+  <div class="formula-box">
+    <div class="formula">
+      d/dt ∫∫∫_système g⃗ dV = ∫∫∫_Vc <span class="orange">∂g⃗/∂t</span> dV + ∬_Σ <span class="green">g⃗(u⃗·n⃗)dS</span>
+    </div>
+  </div>
+  <p>Applicable à la quantité de mouvement (g⃗ = ρV⃗) pour obtenir l'équation de Cauchy.</p>
+</div>
+<div class="btn-group">
+  <button class="toggle-btn btn-explication" onclick="togglePanel('p5-exp')">📖 Pourquoi ce théorème ?</button>
+</div>
+<div class="expand-panel" id="p5-exp"><div class="expand-inner">
+  <h4>Rôle central</h4>
+  <p>Le théorème de Reynolds est l'outil qui permet de passer des lois de la mécanique (écrites pour un système matériel fermé) aux équations pour un volume de contrôle ouvert (où la masse peut entrer et sortir). C'est le "pont" entre les deux descriptions.</p>
+  <h4>Application aux équations de conservation</h4>
+  <ul>
+    <li>f = ρ → <strong>Équation de continuité</strong> (conservation de la masse)</li>
+    <li>f = ρV⃗ → <strong>Équation de Cauchy</strong> (conservation de la quantité de mouvement)</li>
+    <li>f = ρe → <strong>Équation d'énergie</strong> (1er principe de la thermodynamique)</li>
+  </ul>
+</div></div>`
+      }
+    ]
+  },
+  {
+    title: "Conservation de la Masse",
+    pages: [
+      {
+        id: 6, pages: "12–14",
+        title: "Équation de continuité",
+        tag: "formula",
+        chapter: "Chap. 2",
+        content: () => `
+<div class="page-header">
+  <span class="page-tag tag-formula">Équation clé · Pages 12–14</span>
+  <h1 class="page-title">Conservation de la masse — Équation de continuité</h1>
+  <p class="page-subtitle">Principe fondamental : la masse se conserve</p>
+</div>
+<div class="card accent-left">
+  <div class="card-title">⚖️ Principe de conservation</div>
+  <p>La variation de masse dans un volume de contrôle est nulle en l'absence de source ou puit :</p>
+</div>
+<div class="formula-box">
+  <div class="formula">
+    dm/dt = d/dt ∫∫∫_Vc <span class="highlight">ρ dV</span> = 0
+  </div>
+</div>
+<div class="formula-box">
+  <div class="formula">
+    <span class="highlight">div(ρv⃗) + ∂ρ/∂t = 0</span>
+  </div>
+  <div class="formula-label">Équation locale de continuité (ECM) — valable en tout point</div>
+</div>
+<div class="card accent-green">
+  <div class="card-title green">🔄 Cas particuliers importants</div>
+  <div class="grid-2">
+    <div class="mini-card">
+      <div class="val">Régime permanent</div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text);margin:8px 0;">∂ρ/∂t = 0 → div(ρv⃗) = 0</div>
+      <div class="label">→ Qm₁ = Qm₂ (conservation du débit massique)</div>
+    </div>
+    <div class="mini-card">
+      <div class="val">Incompressible</div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text);margin:8px 0;">dρ/dt = 0 → div(v⃗) = 0</div>
+      <div class="label">→ Qv₁ = Qv₂ (conservation du débit volumique)</div>
+    </div>
+  </div>
+</div>
+<div class="formula-box">
+  <div class="formula">
+    <span class="highlight">∇⃗·v⃗ = div(v⃗) = ∂u/∂x + ∂v/∂y + ∂w/∂z = 0</span>
+  </div>
+  <div class="formula-label">ECM pour un fluide incompressible (⟺ vitesse à flux conservatif)</div>
+</div>
+<div class="card accent-orange">
+  <div class="card-title orange">🌊 Conservation dans un tube de courant</div>
+  <p>Pour un fluide parfait en écoulement incompressible :</p>
+  <div class="formula-box">
+    <div class="formula">v₁·S₁ = v₂·S₂ ⟹ <span class="green">v₂ = v₁·S₁/S₂</span></div>
+    <div class="formula-label">Resserrement des lignes de courant → augmentation de la vitesse</div>
+  </div>
+</div>
+<div class="btn-group">
+  <button class="toggle-btn btn-explication" onclick="togglePanel('p6-exp')">📖 Dérivation complète</button>
+  <button class="toggle-btn btn-exemple" onclick="togglePanel('p6-ex')">🧪 Application numérique</button>
+  <button class="toggle-btn btn-quiz" onclick="togglePanel('p6-quiz')">❓ Quiz</button>
+</div>
+<div class="expand-panel" id="p6-exp"><div class="expand-inner">
+  <h4>Dérivation de l'équation de continuité</h4>
+  <ul>
+    <li>Appliquer le théorème de Reynolds avec f = ρ</li>
+    <li>Utiliser le théorème de la divergence (Ostrogradski) : ∬_S ρv⃗·n⃗ dS = ∫∫∫ div(ρv⃗) dV</li>
+    <li>Regrouper sous l'intégrale : ∫∫∫ [div(ρv⃗) + ∂ρ/∂t] dV = 0</li>
+    <li>Ce résultat doit être valable pour tout VC → l'intégrant doit être nul : div(ρv⃗) + ∂ρ/∂t = 0</li>
+  </ul>
+  <h4>Forme développée en cartésien</h4>
+  <p>∂ρ/∂t + ∂(ρu)/∂x + ∂(ρv)/∂y + ∂(ρw)/∂z = 0</p>
+  <p>Pour incompressible (ρ = cte) : ∂u/∂x + ∂v/∂y + ∂w/∂z = 0</p>
+</div></div>
+<div class="expand-panel" id="p6-ex"><div class="expand-inner">
+  <h4>Exemple d'application (Page 16 du cours)</h4>
+  <p>Données : A₁=0.05 m², A₂=0.01 m², A₃=0.06 m², ρ=1050 kg/m³, V⃗₁=4î m/s, V⃗₂=-8ĵ m/s</p>
+  <p>Application de l'ECM pour un écoulement incompressible et permanent :</p>
+  <ul>
+    <li>∬_S ρv⃗·n⃗ dS = 0 → Σ flux entrants = Σ flux sortants</li>
+    <li>ρA₁V₁ + ρA₂V₂ + ρA₃V₃ = 0 (convention signes sur n⃗)</li>
+    <li>∫_A3 ρV₃·n₃ dS = 1050×(0.05×4 + 0.01×8) = 1050×0.28 = 294... → V₃ sort</li>
+    <li>ρA₃V₃ = ρ(A₁V₁ + A₂|V₂|) = 1050×0.28 = 294 → V₃ = 294/(1050×0.06) ≈ 4.67 m/s</li>
+    <li>V₃ₓ = V₃·sin(60°) = 4.04 m/s ; V₃ᵧ = -V₃·cos(60°) = -2.33 m/s</li>
+  </ul>
+</div></div>
+<div class="expand-panel" id="p6-quiz"><div class="expand-inner">
+  <h4>❓ Pour un fluide incompressible, div(v⃗) =</h4>
+  <div class="quiz-option" onclick="checkQuiz(this,'wrong','p6q')">∂ρ/∂t</div>
+  <div class="quiz-option" onclick="checkQuiz(this,'correct','p6q')">0</div>
+  <div class="quiz-option" onclick="checkQuiz(this,'wrong','p6q')">ρ</div>
+  <div class="quiz-feedback correct" id="p6q">✅ Pour un fluide incompressible (ρ = cste), dρ/dt = 0 et grad(ρ) = 0⃗. L'ECM devient div(v⃗) = 0, ce qui signifie que les lignes de courant sont à flux conservatif.</div>
+</div></div>`
+      },
+      {
+        id: 7, pages: "15–16",
+        title: "Analogie électrocinétique",
+        tag: "application",
+        chapter: "Chap. 2",
+        content: () => `
+<div class="page-header">
+  <span class="page-tag tag-application">Application · Pages 15–16</span>
+  <h1 class="page-title">Analogie électrocinétique et exemples</h1>
+  <p class="page-subtitle">Conservation du débit — loi des nœuds fluidique</p>
+</div>
+<div class="card accent-left">
+  <div class="card-title">⚡ Analogie avec l'électricité</div>
+  <div class="grid-2">
+    <div class="mini-card">
+      <div class="val">🌊 Fluides</div>
+      <p style="font-size:12px;color:#c0cce0;margin-top:8px;line-height:1.6;">Σ Qv,j(entrée) = Σ Qv,k(sortie)<br>Débit volumique Qv = dV/dt</p>
+    </div>
+    <div class="mini-card">
+      <div class="val">⚡ Électricité</div>
+      <p style="font-size:12px;color:#c0cce0;margin-top:8px;line-height:1.6;">Σ iⱼ(entrée) = Σ iₖ(sortie)<br>Courant électrique i = dq/dt</p>
+    </div>
+  </div>
+</div>
+<div class="formula-box">
+  <div class="formula">
+    <span class="highlight">Σⱼ Qv,j(in) = Σₖ Qv,k(out)</span>
+  </div>
+  <div class="formula-label">Loi des nœuds fluide — analogue à la loi de Kirchhoff</div>
+</div>
+<div class="card accent-green">
+  <div class="card-title green">🔧 Exemple résolu (Page 16)</div>
+  <p>Écoulement incompressible avec 3 sections :</p>
+  <table class="data-table">
+    <tr><th>Section</th><th>Aire</th><th>Vitesse</th><th>Flux ρV·n</th></tr>
+    <tr><td>A₁</td><td>0.05 m²</td><td>4 m/s (→)</td><td>Entrant : +210 kg/s</td></tr>
+    <tr><td>A₂</td><td>0.01 m²</td><td>8 m/s (↓)</td><td>Entrant : +84 kg/s</td></tr>
+    <tr><td>A₃</td><td>0.06 m²</td><td>? m/s (θ=60°)</td><td>Sortant : 294 kg/s</td></tr>
+  </table>
+  <div class="formula-box">
+    <div class="formula">V₃ = 294/(1050×0.06) = <span class="green">4.667 m/s</span><br>
+    V₃⃗ = <span class="highlight">4.04î - 2.33ĵ</span> m/s</div>
+  </div>
+</div>
+<div class="btn-group">
+  <button class="toggle-btn btn-explication" onclick="togglePanel('p7-exp')">📖 Méthode de résolution</button>
+</div>
+<div class="expand-panel" id="p7-exp"><div class="expand-inner">
+  <h4>Procédure générale</h4>
+  <ul>
+    <li><strong>Étape 1 :</strong> Définir le volume de contrôle et identifier toutes les surfaces</li>
+    <li><strong>Étape 2 :</strong> Tracer les vecteurs normaux extérieurs n⃗ pour chaque surface</li>
+    <li><strong>Étape 3 :</strong> Calculer ρv⃗·n⃗ pour chaque surface (positif si sortant)</li>
+    <li><strong>Étape 4 :</strong> Appliquer : Σ ρv⃗·n⃗ dS = 0 (régime permanent)</li>
+    <li><strong>Étape 5 :</strong> Résoudre pour les inconnues</li>
+  </ul>
+  <h4>Signe de la convention</h4>
+  <p>v⃗·n⃗ > 0 → flux sortant (n⃗ pointe vers l'extérieur du VC)<br>v⃗·n⃗ < 0 → flux entrant</p>
+</div></div>`
+      }
+    ]
+  },
+  {
+    title: "Théorème de Bernoulli",
+    pages: [
+      {
+        id: 8, pages: "17–18",
+        title: "Théorème de Bernoulli",
+        tag: "formula",
+        chapter: "Chap. 2",
+        content: () => `
+<div class="page-header">
+  <span class="page-tag tag-formula">Théorème · Pages 17–18</span>
+  <h1 class="page-title">Théorème de Bernoulli</h1>
+  <p class="page-subtitle">Conservation de l'énergie pour un fluide parfait</p>
+</div>
+<div class="card accent-left">
+  <div class="card-title">📋 Hypothèses de Bernoulli</div>
+  <div class="grid-3">
+    <div class="mini-card"><div class="val">Parfait</div><div class="label">sans viscosité (μ = 0)</div></div>
+    <div class="mini-card"><div class="val">Incompressible</div><div class="label">ρ = constante</div></div>
+    <div class="mini-card"><div class="val">Permanent</div><div class="label">∂v⃗/∂t = 0</div></div>
+  </div>
+</div>
+<div class="formula-box">
+  <div class="formula">
+    <span class="highlight">p + ρgz + ρv²/2 = pₜ = Cte</span>
+  </div>
+  <div class="formula-label">Théorème de Bernoulli — le long d'une ligne de courant</div>
+</div>
+<div class="card accent-green">
+  <div class="card-title green">🔋 Interprétation énergétique</div>
+  <table class="data-table">
+    <tr><th>Terme</th><th>Signification physique</th><th>Unité</th></tr>
+    <tr><td>p</td><td>Énergie de pression par unité de volume</td><td>Pa = J/m³</td></tr>
+    <tr><td>ρgz</td><td>Énergie potentielle gravitationnelle volumique</td><td>J/m³</td></tr>
+    <tr><td>ρv²/2</td><td>Énergie cinétique volumique</td><td>J/m³</td></tr>
+    <tr><td>pₜ</td><td>Pression totale (constante)</td><td>J/m³</td></tr>
+  </table>
+</div>
+<div class="card accent-orange">
+  <div class="card-title orange">📝 Forme entre deux sections (1→2)</div>
+  <div class="formula-box">
+    <div class="formula">
+      p₁ + ρgz₁ + <span class="highlight">ρv₁²/2</span> = p₂ + ρgz₂ + <span class="highlight">ρv₂²/2</span>
+    </div>
+  </div>
+</div>
+<div class="btn-group">
+  <button class="toggle-btn btn-explication" onclick="togglePanel('p8-exp')">📖 Dérivation et limites</button>
+  <button class="toggle-btn btn-exemple" onclick="togglePanel('p8-ex')">🧪 Tube de Pitot / Venturi</button>
+  <button class="toggle-btn btn-quiz" onclick="togglePanel('p8-quiz')">❓ Quiz</button>
+</div>
+<div class="expand-panel" id="p8-exp"><div class="expand-inner">
+  <h4>Dérivation depuis l'équation d'Euler</h4>
+  <p>En partant de l'équation de mouvement pour un fluide parfait (équation d'Euler) et en intégrant le long d'une ligne de courant, on obtient Bernoulli.</p>
+  <p>Conditions : pas de viscosité, densité constante, régime permanent, forces de volume conservatives (gravité : F⃗ = -grad(ρgz))</p>
+  <h4>Limites</h4>
+  <ul>
+    <li>⚠️ Non valable pour un fluide visqueux (il faut ajouter les pertes de charge)</li>
+    <li>⚠️ Applicable sur une même ligne de courant (pas entre deux lignes différentes, sauf écoulement irrotationnel)</li>
+    <li>⚠️ Non valable pour les écoulements turbulents sans correction</li>
+  </ul>
+</div></div>
+<div class="expand-panel" id="p8-ex"><div class="expand-inner">
+  <h4>Tube de Pitot</h4>
+  <p>Un tube de Pitot mesure la vitesse d'un fluide. Au point de stagnation (v = 0) :</p>
+  <p>p₁ + ρv²/2 = p₂ → v = √(2(p₂-p₁)/ρ) = √(2gH)</p>
+  <p>où H est la hauteur de montée du fluide dans le tube</p>
+  <h4>Venturi</h4>
+  <p>Convergent-divergent : la pression diminue dans la zone de resserrement</p>
+  <p>p₁ + ρv₁²/2 = p₂ + ρv₂²/2 avec v₂ > v₁ (S₂ < S₁) → p₂ < p₁</p>
+</div></div>
+<div class="expand-panel" id="p8-quiz"><div class="expand-inner">
+  <h4>❓ Dans un rétrécissement (section diminue), la pression :</h4>
+  <div class="quiz-option" onclick="checkQuiz(this,'wrong','p8q')">Augmente</div>
+  <div class="quiz-option" onclick="checkQuiz(this,'correct','p8q')">Diminue</div>
+  <div class="quiz-option" onclick="checkQuiz(this,'wrong','p8q')">Reste constante</div>
+  <div class="quiz-feedback correct" id="p8q">✅ Par Bernoulli, si la section diminue, la vitesse augmente (continuité), et donc la pression diminue. C'est le principe du tube Venturi et du tube de Pitot.</div>
+</div></div>`
+      }
+    ]
+  },
+  {
+    title: "Tenseur des Contraintes",
+    pages: [
+      {
+        id: 9, pages: "19–22",
+        title: "Forces et tenseur des contraintes",
+        tag: "theory",
+        chapter: "Chap. 3",
+        content: () => `
+<div class="page-header">
+  <span class="page-tag tag-theory">Théorie · Pages 19–22</span>
+  <h1 class="page-title">Vecteur et Tenseur des contraintes</h1>
+  <p class="page-subtitle">Forces sur un fluide réel visqueux</p>
+</div>
+<div class="card accent-left">
+  <div class="card-title">💪 Forces sur un fluide</div>
+  <div class="grid-2">
+    <div class="mini-card">
+      <div class="val">Forces de volume</div>
+      <p style="font-size:12px;color:#c0cce0;margin-top:6px;">Pesanteur ρg⃗, forces magnétiques...<br>Définies par densité volumique (N/m³)</p>
+    </div>
+    <div class="mini-card">
+      <div class="val">Forces de surface</div>
+      <p style="font-size:12px;color:#c0cce0;margin-top:6px;">Pression + frottement visqueux<br>Définies par densité surfacique (N/m²)</p>
+    </div>
+  </div>
+</div>
+<div class="card accent-green">
+  <div class="card-title green">🎯 Vecteur contrainte T⃗ₙ</div>
+  <p>En un point M d'une surface dS de normale n⃗, la force de surface s'exprime :</p>
+  <div class="formula-box">
+    <div class="formula">dF⃗ = <span class="highlight">T⃗ₙ dS</span> où T⃗ₙ = dF⃗/dS (en N/m²)</div>
+  </div>
+  <p>Principe des actions mutuelles : T⃗(M,-n⃗) = -T⃗(M,n⃗)</p>
+</div>
+<div class="card accent-orange">
+  <div class="card-title orange">🔲 Tenseur de Cauchy σ̄</div>
+  <p>En considérant les surfaces ⊥ aux axes x, y, z, le vecteur contrainte s'exprime par le tenseur symétrique :</p>
+  <div class="formula-box">
+    <div class="formula" style="font-size:12px;line-height:2;">
+      T⃗(M,n⃗) = <span class="highlight">σ̄·n⃗</span><br>
+      σ̄ = | σₓₓ σₓᵧ σₓᵤ |<br>
+           | σᵧₓ σᵧᵧ σᵧᵤ |<br>
+           | σᵤₓ σᵤᵧ σᵤᵤ |
+    </div>
+  </div>
+  <p>σᵢⱼ : contrainte dans la direction j sur la face dont la normale est dans la direction i</p>
+</div>
+<div class="card accent-purple" style="border-left:3px solid var(--purple)">
+  <div class="card-title purple">📦 Décomposition sphérique + déviateur</div>
+  <div class="formula-box">
+    <div class="formula" style="font-size:12px;">
+      σ̄ = <span class="orange">σ̄ₛ (pression)</span> + <span class="green">τ̄_δ (viscosité)</span><br><br>
+      σᵢⱼ = <span class="orange">-p·δᵢⱼ</span> + <span class="green">τᵢⱼ</span>
+    </div>
+  </div>
+  <div class="grid-2" style="margin-top:10px;">
+    <div class="highlight-box blue"><p><strong>Tenseur sphérique -pδ :</strong> pression hydrostatique, agit de façon isotrope</p></div>
+    <div class="highlight-box"><p><strong>Tenseur déviateur τ :</strong> contraintes visqueuses, lié à la déformation du fluide</p></div>
+  </div>
+</div>
+<div class="nota-bene">
+  <strong>Fluide parfait :</strong> τ = 0, donc σ̄ = -pδ̄. La pression est la seule force de surface, et elle agit perpendiculairement aux surfaces.
+</div>
+<div class="btn-group">
+  <button class="toggle-btn btn-explication" onclick="togglePanel('p9-exp')">📖 Explication des indices</button>
+  <button class="toggle-btn btn-formule" onclick="togglePanel('p9-form')">📐 Composantes explicites</button>
+</div>
+<div class="expand-panel" id="p9-exp"><div class="expand-inner">
+  <h4>Interprétation des termes</h4>
+  <ul>
+    <li><strong>σₓₓ, σᵧᵧ, σᵤᵤ :</strong> contraintes normales (perpendiculaires aux faces). Elles comprennent la pression et l'élongation.</li>
+    <li><strong>σₓᵧ, σₓᵤ, σᵧᵤ… :</strong> contraintes tangentielles (de cisaillement). Dues à la viscosité uniquement.</li>
+    <li><strong>Symétrie :</strong> σᵢⱼ = σⱼᵢ (pas de rotation angulaire d'une particule), donc 6 composantes indépendantes au lieu de 9.</li>
+  </ul>
+</div></div>
+<div class="expand-panel" id="p9-form"><div class="expand-inner">
+  <h4>Contrainte sur une surface quelconque de normale n⃗ = nₓeₓ + nᵧeᵧ + nᵤeᵤ</h4>
+  <p>Tₓ = nₓσₓₓ + nᵧσᵧₓ + nᵤσᵤₓ</p>
+  <p>Tᵧ = nₓσₓᵧ + nᵧσᵧᵧ + nᵤσᵤᵧ</p>
+  <p>Tᵤ = nₓσₓᵤ + nᵧσᵧᵤ + nᵤσᵤᵤ</p>
+</div></div>`
+      }
+    ]
+  },
+  {
+    title: "Principe Fondamental",
+    pages: [
+      {
+        id: 10, pages: "23–27",
+        title: "Équation de Cauchy",
+        tag: "formula",
+        chapter: "Chap. 3",
+        content: () => `
+<div class="page-header">
+  <span class="page-tag tag-formula">Dynamique · Pages 23–27</span>
+  <h1 class="page-title">Principe fondamental de la dynamique</h1>
+  <p class="page-subtitle">De Newton vers l'équation de Cauchy</p>
+</div>
+<div class="card accent-left">
+  <div class="card-title">🔵 Loi fondamentale (Newton)</div>
+  <div class="highlight-box blue">
+    <p><strong>Il existe un repère Galiléen Rg et une chronologie absolue tels que la dérivée par rapport au temps du torseur de la quantité de mouvement est égale au torseur des actions extérieures s'exerçant sur le système.</strong></p>
+  </div>
+</div>
+<div class="card accent-green">
+  <div class="card-title green">⚖️ Application au volume matériel V(t)</div>
+  <div class="formula-box">
+    <div class="formula">
+      ∫∫∫_V(t) ρ <span class="highlight">dV⃗/dt</span> dV = ∬_S T⃗ₙ dS + ∫∫∫_V(t) <span class="green">ρg⃗</span> dV
+    </div>
+    <div class="formula-label">Forces de surface + Forces de volume = Variation de quantité de mouvement</div>
+  </div>
+</div>
+<div class="card accent-orange">
+  <div class="card-title orange">📐 Équation locale de Cauchy</div>
+  <p>En appliquant Ostrogradski : ∬ T⃗ₙ dS = ∫∫∫ divT̄ dV, on obtient l'équation locale :</p>
+  <div class="formula-box">
+    <div class="formula">
+      ρ <span class="highlight">dV⃗/dt</span> = <span class="orange">div T̄</span> + <span class="green">ρg⃗</span>
+    </div>
+    <div class="formula-label">Équation de Cauchy — valable pour tout fluide</div>
+  </div>
+</div>
+<div class="card accent-purple" style="border-left:3px solid var(--purple)">
+  <div class="card-title purple">🎯 Équation fondamentale de la dynamique</div>
+  <p>En substituant T̄ = -pĪ + T̄' (pression + viscosité) :</p>
+  <div class="formula-box">
+    <div class="formula">
+      ρ <span class="highlight">dV⃗/dt</span> = ρ<span class="orange">∂V⃗/∂t</span> + ρV⃗·<span class="orange">gradV⃗</span> = <span class="red">-grad p</span> + <span class="green">div T̄'</span> + <span class="orange">ρg⃗</span>
+    </div>
+  </div>
+  <div class="grid-3" style="margin-top:10px;">
+    <div class="mini-card"><div class="val" style="font-size:11px;">Acc. × masse/vol</div><div class="label">Quantité d'accélération par unité de volume</div></div>
+    <div class="mini-card"><div class="val" style="color:var(--red);font-size:11px;">-grad p</div><div class="label">Forces de pression par unité de volume</div></div>
+    <div class="mini-card"><div class="val" style="color:var(--accent2);font-size:11px;">div T̄' + ρg⃗</div><div class="label">Viscosité + Pesanteur</div></div>
+  </div>
+</div>
+<div class="btn-group">
+  <button class="toggle-btn btn-explication" onclick="togglePanel('p10-exp')">📖 Passage global → local</button>
+  <button class="toggle-btn btn-quiz" onclick="togglePanel('p10-quiz')">❓ Quiz</button>
+</div>
+<div class="expand-panel" id="p10-exp"><div class="expand-inner">
+  <h4>Du système matériel à l'équation locale</h4>
+  <ul>
+    <li>PFD pour le système : d/dt(∫ρV⃗ dV) = F_ext</li>
+    <li>Utiliser le théorème de Reynolds pour transformer la dérivée</li>
+    <li>Utiliser le théorème d'Ostrogradski pour transformer les intégrales de surface en intégrales de volume</li>
+    <li>Regrouper sous l'intégrale → équation locale</li>
+  </ul>
+  <h4>Équation de Cauchy vs Navier-Stokes</h4>
+  <p>L'équation de Cauchy est générale (tout fluide). Elle devient l'équation de Navier-Stokes quand on ajoute la loi de comportement du fluide newtonien (T̄' = 2μD̄).</p>
+</div></div>
+<div class="expand-panel" id="p10-quiz"><div class="expand-inner">
+  <h4>❓ L'équation de Cauchy est :</h4>
+  <div class="quiz-option" onclick="checkQuiz(this,'wrong','p10q')">Valable uniquement pour les fluides newtoniens</div>
+  <div class="quiz-option" onclick="checkQuiz(this,'correct','p10q')">Valable pour tout fluide (loi de comportement non spécifiée)</div>
+  <div class="quiz-option" onclick="checkQuiz(this,'wrong','p10q')">Équivalente à l'équation de Bernoulli</div>
+  <div class="quiz-feedback correct" id="p10q">✅ L'équation de Cauchy est une loi générale de la dynamique pour tout fluide. Elle ne précise pas la relation entre contraintes et déformation. C'est la loi de comportement (Newtonien, non-Newtonien…) qui spécialise cette équation.</div>
+</div></div>`
+      }
+    ]
+  },
+  {
+    title: "Équation de Navier-Stokes",
+    pages: [
+      {
+        id: 11, pages: "28–30",
+        title: "Fluide newtonien",
+        tag: "theory",
+        chapter: "Chap. 3",
+        content: () => `
+<div class="page-header">
+  <span class="page-tag tag-theory">Rhéologie · Pages 28–30</span>
+  <h1 class="page-title">Fluide Newtonien — Loi de comportement</h1>
+  <p class="page-subtitle">Relation contrainte-déformation — classification des fluides</p>
+</div>
+<div class="card accent-left">
+  <div class="card-title">🔵 Tenseur des taux de déformation D̄</div>
+  <p>La viscosité intervient dès qu'il y a déformation :</p>
+  <div class="formula-box">
+    <div class="formula">D̄ = ½(grad V⃗ + grad<sup>t</sup> V⃗) ≠ 0̄</div>
+    <div class="formula-label">Composantes : dᵢⱼ = ½(∂Vᵢ/∂xⱼ + ∂Vⱼ/∂xᵢ)</div>
+  </div>
+  <p>Ce tenseur est symétrique : dᵢⱼ = dⱼᵢ</p>
+</div>
+<div class="card accent-green">
+  <div class="card-title green">⚗️ Fluide Newtonien — Définition</div>
+  <div class="highlight-box">
+    <p>Les composantes du tenseur de viscosité T̄' dépendent <strong>linéairement</strong> des composantes du tenseur des taux de déformation D̄.</p>
+  </div>
+  <div class="formula-box">
+    <div class="formula">τᵢⱼ = <span class="highlight">2μ dᵢⱼ</span> + μ'(d₁₁+d₂₂+d₃₃)δᵢⱼ</div>
+    <div class="formula-label">μ : viscosité dynamique | μ' : viscosité de dilatation | δᵢⱼ : Kronecker</div>
+  </div>
+  <p>Pour un fluide incompressible (div V⃗ = 0) : T̄' = <strong>2μD̄</strong></p>
+</div>
+<div class="card accent-orange">
+  <div class="card-title orange">📊 Classification des fluides</div>
+  <div class="grid-2">
+    <div class="mini-card">
+      <div class="val">Fluides Newtoniens</div>
+      <p style="font-size:11px;color:#c0cce0;margin-top:6px;line-height:1.5;">Viscosité μ indépendante du gradient de vitesse. Rhéogramme τ(ε̇) = μ·ε̇ <em>linéaire</em>.<br><strong>Exemples : eau, air, huile</strong></p>
+    </div>
+    <div class="mini-card">
+      <div class="val">Fluides Non-Newtoniens</div>
+      <p style="font-size:11px;color:#c0cce0;margin-top:6px;line-height:1.5;">Viscosité dépend du taux de déformation. Courbe τ(ε̇) non-linéaire.<br><strong>Exemples : sang, peinture, polymères</strong></p>
+    </div>
+  </div>
+  <table class="data-table" style="margin-top:12px;">
+    <tr><th>Type</th><th>Comportement</th><th>Exemple</th></tr>
+    <tr><td>Newtonien</td><td>τ = μ·ε̇ (linéaire)</td><td>Eau, air</td></tr>
+    <tr><td>Rhéo-épaississant</td><td>μ augmente avec ε̇</td><td>Amidon, sable mouillé</td></tr>
+    <tr><td>Rhéo-fluidifiant</td><td>μ diminue avec ε̇</td><td>Sang, ketchup</td></tr>
+    <tr><td>Fluide à seuil</td><td>Seuil τ₀ avant écoulement</td><td>Pâte dentifrice</td></tr>
+  </table>
+</div>
+<div class="btn-group">
+  <button class="toggle-btn btn-explication" onclick="togglePanel('p11-exp')">📖 Fluide de Stokes</button>
+</div>
+<div class="expand-panel" id="p11-exp"><div class="expand-inner">
+  <h4>Hypothèses du fluide de Stokes</h4>
+  <ul>
+    <li>Le tenseur des contraintes est fonction continue des taux de déformation et de l'état thermodynamique local</li>
+    <li>Le fluide n'est pas élastique (pas de "mémoire" du passé)</li>
+    <li>Le fluide est homogène (pas de dépendance explicite en coordonnées)</li>
+    <li>Le fluide est isotrope (propriétés identiques dans toutes les directions)</li>
+    <li>Si D̄ = 0 → σ̄ = -pδ̄ (fluide au repos = pression hydrostatique uniquement)</li>
+  </ul>
+  <h4>Remarque sur la rotation</h4>
+  <p>Une rotation pure n'engendre aucune déformation, donc pas de contrainte visqueuse. C'est pourquoi T̄' et Ω̄ (tenseur antisymétrique de rotation) ne sont pas liés.</p>
+</div></div>`
+      },
+      {
+        id: 12, pages: "31–34",
+        title: "Équation de Navier-Stokes",
+        tag: "formula",
+        chapter: "Chap. 3",
+        content: () => `
+<div class="page-header">
+  <span class="page-tag tag-formula">Équation centrale · Pages 31–34</span>
+  <h1 class="page-title">Équation de Navier-Stokes</h1>
+  <p class="page-subtitle">L'équation fondamentale de la mécanique des fluides réels</p>
+</div>
+<div class="card accent-left">
+  <div class="card-title">🌟 L'équation de Navier-Stokes</div>
+  <p>Pour un fluide newtonien incompressible (T̄' = 2μD̄, div V⃗ = 0) :</p>
+</div>
+<div class="formula-box">
+  <div class="formula" style="font-size:16px;">
+    ρ <span class="highlight">dV⃗/dt</span> = <span class="red">-grad p</span> + <span class="green">μ∇²V⃗</span> + <span class="orange">ρg⃗</span>
+  </div>
+  <div class="formula-label">Équation de Navier-Stokes (fluide newtonien incompressible)</div>
+</div>
+<div class="formula-box">
+  <div class="formula">
+    ρ(<span class="orange">∂V⃗/∂t</span> + <span class="highlight">V⃗·gradV⃗</span>) = <span class="red">-grad p</span> + <span class="green">μΔV⃗</span> + ρg⃗
+  </div>
+  <div class="formula-label">Forme développée avec accélération locale + convective</div>
+</div>
+<div class="grid-3" style="margin-top:12px;">
+  <div class="highlight-box orange"><p><strong>ρ·dV⃗/dt</strong><br>Inertie : quantité d'accélération</p></div>
+  <div class="highlight-box red" style="background:rgba(248,113,113,0.07);border:1px solid rgba(248,113,113,0.2);"><p><strong>-grad p</strong><br>Forces de pression par unité de volume</p></div>
+  <div class="highlight-box"><p><strong>μΔV⃗</strong><br>Forces visqueuses (Laplacien de V)</p></div>
+</div>
+<div class="card accent-orange">
+  <div class="card-title orange">📐 Composantes en cartésien (x,y,z)</div>
+  <div class="formula-box" style="text-align:left;">
+    <div class="formula" style="font-size:11px;line-height:2.2;">
+      ρ·du/dt = ρgₓ - <span class="red">∂P/∂x</span> + μ<span class="green">Δu</span><br>
+      ρ·dv/dt = ρgᵧ - <span class="red">∂P/∂y</span> + μ<span class="green">Δv</span><br>
+      ρ·dw/dt = ρgᵤ - <span class="red">∂P/∂z</span> + μ<span class="green">Δw</span><br><br>
+      où d/dt = ∂/∂t + u·∂/∂x + v·∂/∂y + w·∂/∂z<br>
+      et Δ = ∂²/∂x² + ∂²/∂y² + ∂²/∂z²
+    </div>
+  </div>
+  <p style="margin-top:8px;">Système à 4 inconnues (P, u, v, w) → fermé par l'équation de continuité.</p>
+</div>
+<div class="btn-group">
+  <button class="toggle-btn btn-explication" onclick="togglePanel('p12-exp')">📖 Signification physique</button>
+  <button class="toggle-btn btn-formule" onclick="togglePanel('p12-form')">📐 Forme générale (compressible)</button>
+  <button class="toggle-btn btn-quiz" onclick="togglePanel('p12-quiz')">❓ Quiz</button>
+</div>
+<div class="expand-panel" id="p12-exp"><div class="expand-inner">
+  <h4>Interprétation terme par terme</h4>
+  <ul>
+    <li><strong>ρ∂V/∂t :</strong> variation temporelle locale de la quantité de mouvement (instationnaire)</li>
+    <li><strong>ρ(V·∇)V :</strong> transport convectif de la quantité de mouvement (NON-LINÉAIRE → complexité !)</li>
+    <li><strong>-grad p :</strong> les particules accélèrent vers les zones de basse pression</li>
+    <li><strong>μΔV :</strong> diffusion visqueuse — la viscosité "étale" le gradient de vitesse</li>
+    <li><strong>ρg :</strong> poids du fluide</li>
+  </ul>
+  <h4>Importance du terme non-linéaire</h4>
+  <p>Le terme convectif (V·∇)V est NON-LINÉAIRE et responsable de la transition vers la turbulence. En l'absence de ce terme (Re → 0), on obtient l'équation de Stokes (Creeping flow), analytiquement soluble.</p>
+</div></div>
+<div class="expand-panel" id="p12-form"><div class="expand-inner">
+  <h4>Forme générale (fluide compressible, Newtonien)</h4>
+  <p>ρ·dV⃗/dt = -ρg⃗ - grad P + μΔV⃗ + (μ + λ)·grad(div V⃗)</p>
+  <p>où λ est la viscosité de dilatation (bulk viscosity). Le dernier terme est nul pour un fluide incompressible.</p>
+</div></div>
+<div class="expand-panel" id="p12-quiz"><div class="expand-inner">
+  <h4>❓ Navier-Stokes est obtenu en combinant :</h4>
+  <div class="quiz-option" onclick="checkQuiz(this,'wrong','p12q')">Bernoulli + Continuité</div>
+  <div class="quiz-option" onclick="checkQuiz(this,'correct','p12q')">Équation de Cauchy + Loi de comportement newtonienne</div>
+  <div class="quiz-option" onclick="checkQuiz(this,'wrong','p12q')">Continuité + Loi de Darcy</div>
+  <div class="quiz-feedback correct" id="p12q">✅ N-S = Cauchy (PFD pour fluide) + T̄' = 2μD̄ (loi de comportement Newtonien, incompressible). L'équation de continuité s'y ajoute pour fermer le système.</div>
+</div></div>`
+      },
+      {
+        id: 13, pages: "35",
+        title: "Conditions aux limites",
+        tag: "theory",
+        chapter: "Chap. 3",
+        content: () => `
+<div class="page-header">
+  <span class="page-tag tag-theory">Conditions · Page 35</span>
+  <h1 class="page-title">Conditions aux limites</h1>
+  <p class="page-subtitle">Fermeture du problème — conditions cinématiques</p>
+</div>
+<div class="card accent-left">
+  <div class="card-title">🔒 Rôle des conditions aux limites</div>
+  <p>Les constantes d'intégration des équations de Navier-Stokes sont déterminées par les conditions aux limites imposées aux frontières du domaine de calcul.</p>
+</div>
+<div class="grid-2" style="margin-bottom:14px;">
+  <div class="card accent-green" style="margin-bottom:0;">
+    <div class="card-title green">🚧 Non-glissement (C.N.G.)</div>
+    <p>Le fluide adhère à la paroi solide :</p>
+    <div class="formula-box">
+      <div class="formula"><span class="highlight">V⃗_fluide|paroi = V⃗_paroi</span></div>
+    </div>
+    <p style="font-size:12px;">Égalité des composantes <em>tangentielles</em> (pas de glissement relatif)</p>
+  </div>
+  <div class="card accent-orange" style="margin-bottom:0;">
+    <div class="card-title orange">🚧 Non-pénétration (C.N.P.)</div>
+    <p>Le fluide ne traverse pas la paroi :</p>
+    <div class="formula-box">
+      <div class="formula"><span class="highlight">Vₙ_fluide|paroi = Vₙ_paroi</span></div>
+    </div>
+    <p style="font-size:12px;">Égalité des composantes <em>normales</em> (imperméabilité)</p>
+  </div>
+</div>
+<div class="card accent-purple" style="border-left:3px solid var(--purple)">
+  <div class="card-title purple">🌊 Interface entre deux fluides</div>
+  <div class="formula-box">
+    <div class="formula">V⃗₁(ξ) = V⃗₂(ξ) à l'interface ξ</div>
+  </div>
+  <p>Continuité de la vitesse aux interfaces fluide-fluide.</p>
+</div>
+<div class="card accent-left">
+  <div class="card-title">🌅 Surface libre (contact avec atmosphère)</div>
+  <div class="grid-2">
+    <div class="highlight-box blue"><p><strong>Pression :</strong> p = pa (continuité de pression)</p></div>
+    <div class="highlight-box"><p><strong>Viscosité :</strong> τ = 0 (pas de frottement sur surface libre horizontale)</p></div>
+  </div>
+  <div class="formula-box">
+    <div class="formula">∂V/∂z|z=z₀ = 0</div>
+    <div class="formula-label">Condition de non-frottement sur surface libre horizontale</div>
+  </div>
+</div>
+<div class="btn-group">
+  <button class="toggle-btn btn-exemple" onclick="togglePanel('p13-ex')">🧪 Exemple : Couette plan</button>
+</div>
+<div class="expand-panel" id="p13-ex"><div class="expand-inner">
+  <h4>Application : Écoulement de Couette</h4>
+  <p>Deux plaques parallèles distantes de h. Plaque inférieure fixe, plaque supérieure à vitesse V₀ :</p>
+  <ul>
+    <li>CL en z=0 (plaque fixe) : u(0) = 0</li>
+    <li>CL en z=h (plaque mobile) : u(h) = V₀</li>
+  </ul>
+  <p>Avec N-S qui donne u(z) = C₁z + C₂ → u(0)=0 → C₂=0, u(h)=V₀ → C₁=V₀/h</p>
+  <p>Résultat : <strong>u(z) = V₀·z/h</strong> (profil linéaire)</p>
+</div></div>`
+      }
+    ]
+  },
+  {
+    title: "Nombre de Reynolds",
+    pages: [
+      {
+        id: 14, pages: "36",
+        title: "Nombre de Reynolds",
+        tag: "theory",
+        chapter: "Chap. 4",
+        content: () => `
+<div class="page-header">
+  <span class="page-tag tag-theory">Adimensionnel · Page 36</span>
+  <h1 class="page-title">Nombre de Reynolds</h1>
+  <p class="page-subtitle">Rapport inertie / viscosité — Détermine le régime d'écoulement</p>
+</div>
+<div class="card accent-left">
+  <div class="card-title">🔢 Définition</div>
+  <p>Le nombre de Reynolds compare l'ordre de grandeur du terme convectif (inertiel) au terme visqueux dans N-S :</p>
+</div>
+<div class="formula-box">
+  <div class="formula" style="font-size:16px;">
+    <span class="highlight">Re = ρ·v_moy·D / μ = v_moy·D / ν</span>
+  </div>
+  <div class="formula-label">Re = terme convectif / terme visqueux</div>
+</div>
+<div class="card accent-green">
+  <div class="card-title green">📋 Grandeurs du nombre de Reynolds</div>
+  <table class="data-table">
+    <tr><th>Symbole</th><th>Grandeur</th><th>Unité SI</th></tr>
+    <tr><td>ρ</td><td>Masse volumique du fluide</td><td>kg/m³</td></tr>
+    <tr><td>v_moy</td><td>Vitesse moyenne d'écoulement</td><td>m/s</td></tr>
+    <tr><td>D</td><td>Dimension caractéristique (diamètre)</td><td>m</td></tr>
+    <tr><td>μ</td><td>Viscosité dynamique</td><td>Pa·s = kg/(m·s)</td></tr>
+    <tr><td>ν = μ/ρ</td><td>Viscosité cinématique</td><td>m²/s</td></tr>
+  </table>
+</div>
+<div class="card accent-orange">
+  <div class="card-title orange">🌊 Régimes d'écoulement</div>
+  <div class="reynolds-scale">
+    <div class="re-lam">Laminaire (Re &lt; 2000)</div>
+    <div class="re-trans">Transitoire (2000–3000)</div>
+    <div class="re-turb">Turbulent (Re &gt; 3000)</div>
+  </div>
+  <div class="grid-3" style="margin-top:10px;">
+    <div class="mini-card"><div class="val" style="color:var(--accent2);">Re &lt; 2000</div><div class="label">Laminaire — écoulement en couches ordonnées</div></div>
+    <div class="mini-card"><div class="val" style="color:var(--orange);">2000–3000</div><div class="label">Transitoire — passage progressif</div></div>
+    <div class="mini-card"><div class="val" style="color:var(--red);">Re &gt; 3000</div><div class="label">Turbulent — tourbillons chaotiques</div></div>
+  </div>
+</div>
+<div class="nota-bene">
+  <strong>Diamètre hydraulique :</strong> pour les sections non-circulaires : Dh = 4S/P = 4·(section de la conduite)/(périmètre mouillé). Pour une section rectangulaire a×b : Dh = 4ab/[2(a+b)] = 2ab/(a+b).
+</div>
+<div class="btn-group">
+  <button class="toggle-btn btn-explication" onclick="togglePanel('p14-exp')">📖 Signification physique</button>
+  <button class="toggle-btn btn-exemple" onclick="togglePanel('p14-ex')">🧪 Calcul de Re</button>
+  <button class="toggle-btn btn-quiz" onclick="togglePanel('p14-quiz')">❓ Quiz</button>
+</div>
+<div class="expand-panel" id="p14-exp"><div class="expand-inner">
+  <h4>Interprétation physique</h4>
+  <ul>
+    <li><strong>Re → 0 (Stokes) :</strong> la viscosité domine. L'écoulement est très lent (microfluidique, peinture, huile). Le terme non-linéaire peut être négligé → équations linéaires → solutions analytiques.</li>
+    <li><strong>Re → ∞ (Euler) :</strong> l'inertie domine. La viscosité est négligeable partout sauf près des parois (couches limites). On retrouve le fluide parfait.</li>
+    <li>La transition laminaire-turbulent dépend de la géométrie, des perturbations d'entrée, de la rugosité…</li>
+  </ul>
+</div></div>
+<div class="expand-panel" id="p14-ex"><div class="expand-inner">
+  <h4>Exemple : eau dans une conduite</h4>
+  <p>Données : v = 1 m/s, D = 0.05 m, ρ = 1000 kg/m³, μ = 10⁻³ Pa·s</p>
+  <p>Re = ρvD/μ = 1000 × 1 × 0.05 / 10⁻³ = <strong>50 000</strong> → Régime turbulent !</p>
+  <h4>Exemple : huile dans une conduite</h4>
+  <p>Données : v = 0.1 m/s, D = 0.02 m, μ = 0.1 Pa·s (huile ~100x plus visqueuse)</p>
+  <p>Re = 1000 × 0.1 × 0.02 / 0.1 = <strong>20</strong> → Régime laminaire</p>
+</div></div>
+<div class="expand-panel" id="p14-quiz"><div class="expand-inner">
+  <h4>❓ Augmenter la viscosité (à vitesse constante) :</h4>
+  <div class="quiz-option" onclick="checkQuiz(this,'wrong','p14q')">Augmente Re → favorise la turbulence</div>
+  <div class="quiz-option" onclick="checkQuiz(this,'correct','p14q')">Diminue Re → favorise le régime laminaire</div>
+  <div class="quiz-option" onclick="checkQuiz(this,'wrong','p14q')">Re ne change pas</div>
+  <div class="quiz-feedback correct" id="p14q">✅ Re = ρvD/μ → si μ augmente, Re diminue. Une viscosité élevée "amortit" les perturbations et maintient l'écoulement laminaire (ex: miel, huile lourde).</div>
+</div></div>`
+      }
+    ]
+  },
+  {
+    title: "Solutions Exactes de N-S",
+    pages: [
+      {
+        id: 15, pages: "37–39",
+        title: "Couette plan",
+        tag: "application",
+        chapter: "Chap. 4",
+        content: () => `
+<div class="page-header">
+  <span class="page-tag tag-application">Solution exacte · Pages 37–39</span>
+  <h1 class="page-title">Écoulement de Couette Plan</h1>
+  <p class="page-subtitle">Fluide visqueux entre deux plaques parallèles</p>
+</div>
+<div class="card accent-left">
+  <div class="card-title">📋 Description du problème</div>
+  <p>Deux plaques infinies distantes de h. Plaque inférieure à vitesse v₁, plaque supérieure à vitesse v₂ (v₂ &gt; v₁). Fluide incompressible, pression indépendante de x.</p>
+  <div class="diagram-container">
+    <svg width="100%" height="100" viewBox="0 0 500 100">
+      <rect x="10" y="5" width="480" height="12" fill="#6382ff" opacity="0.4" rx="2"/>
+      <text x="20" y="16" fill="#6382ff" font-size="11" font-family="Inter">Plaque mobile (V₂)</text>
+      <rect x="10" y="83" width="480" height="12" fill="#38d9a9" opacity="0.4" rx="2"/>
+      <text x="20" y="93" fill="#38d9a9" font-size="11" font-family="Inter">Plaque fixe (V₁=0)</text>
+      <g stroke="white" stroke-width="1" opacity="0.5">
+        ${[0,0.2,0.4,0.6,0.8,1].map((t,i)=>{const y=18+i*10.5; const len=8+t*60; return `<line x1="100" y1="${y}" x2="${100+len}" y2="${y}"/><polygon points="${100+len},${y-3} ${105+len},${y} ${100+len},${y+3}" fill="white" opacity="0.5"/>`}).join('')}
+      </g>
+      <text x="200" y="55" fill="#aaa" font-size="11" font-family="JetBrains Mono">Profil linéaire</text>
+      <text x="200" y="68" fill="#aaa" font-size="11" font-family="JetBrains Mono">u(z) = V₂/h · z</text>
+    </svg>
+  </div>
+</div>
+<div class="card accent-green">
+  <div class="card-title green">🔧 Résolution par N-S</div>
+  <div class="steps">
+    <div class="step"><div class="step-num">1</div><div class="step-content"><strong>Continuité (incompressible) :</strong> ∂u/∂x = 0 → u = u(z) seulement</div></div>
+    <div class="step"><div class="step-num">2</div><div class="step-content"><strong>Accélération nulle :</strong> a⃗ = (V⃗·∇)V⃗ = 0 (régime permanent, u=u(z))</div></div>
+    <div class="step"><div class="step-num">3</div><div class="step-content"><strong>N-S → équation de Stokes :</strong> ∂P/∂x = μ·∂²u/∂z² = 0 → u(z) = C₁z + C₂</div></div>
+    <div class="step"><div class="step-num">4</div><div class="step-content"><strong>Conditions aux limites :</strong> u(0) = 0 → C₂=0 ; u(h) = V₂ → C₁ = V₂/h</div></div>
+  </div>
+</div>
+<div class="formula-box">
+  <div class="formula">
+    <span class="highlight">u(z) = V₂/h · z</span>
+  </div>
+  <div class="formula-label">Profil de vitesse linéaire — Écoulement de Couette</div>
+</div>
+<div class="formula-box">
+  <div class="formula">τ = μ·du/dz = <span class="green">μ·V₂/h = μ·Reω/(Re-Ri)</span></div>
+  <div class="formula-label">Contrainte de cisaillement — uniforme dans tout l'espace</div>
+</div>
+<div class="btn-group">
+  <button class="toggle-btn btn-explication" onclick="togglePanel('p15-exp')">📖 Application viscosimètre</button>
+  <button class="toggle-btn btn-quiz" onclick="togglePanel('p15-quiz')">❓ Quiz</button>
+</div>
+<div class="expand-panel" id="p15-exp"><div class="expand-inner">
+  <h4>Application : Viscosimètre de Couette (cylindres coaxiaux)</h4>
+  <p>L'écoulement de Couette plan approxime l'écoulement entre deux cylindres coaxiaux très rapprochés (Re - Ri &lt;&lt; Re). Si le cylindre externe tourne à ω :</p>
+  <ul>
+    <li>V₀ = Re·ω (vitesse de la surface extérieure)</li>
+    <li>h = Re - Ri (entrefer)</li>
+    <li>τ = μ·V₀/h = μ·Re·ω/(Re-Ri)</li>
+    <li>En mesurant τ (via le couple), on peut calculer μ → viscosimètre de Couette</li>
+  </ul>
+</div></div>
+<div class="expand-panel" id="p15-quiz"><div class="expand-inner">
+  <h4>❓ Dans l'écoulement de Couette plan, la contrainte de cisaillement est :</h4>
+  <div class="quiz-option" onclick="checkQuiz(this,'wrong','p15q')">Variable (nulle à la paroi, max au centre)</div>
+  <div class="quiz-option" onclick="checkQuiz(this,'correct','p15q')">Uniforme (τ = μV₀/h = constante)</div>
+  <div class="quiz-option" onclick="checkQuiz(this,'wrong','p15q')">Nulle partout</div>
+  <div class="quiz-feedback correct" id="p15q">✅ Pour Couette pur (grad p = 0), le profil de vitesse est linéaire → du/dz = cste → τ = μ·du/dz = μV₀/h = constante. C'est la propriété qui permet de mesurer μ avec un viscosimètre.</div>
+</div></div>`
+      },
+      {
+        id: 16, pages: "40–44",
+        title: "Couette-Poiseuille plan",
+        tag: "application",
+        chapter: "Chap. 4",
+        content: () => `
+<div class="page-header">
+  <span class="page-tag tag-application">Solution exacte · Pages 40–44</span>
+  <h1 class="page-title">Écoulement de Couette-Poiseuille Plan</h1>
+  <p class="page-subtitle">Superposition : plaque mobile + gradient de pression</p>
+</div>
+<div class="card accent-left">
+  <div class="card-title">📋 Problème général</div>
+  <p>Écoulement plan entre deux plaques. Plaque inférieure fixe, plaque supérieure à vitesse V₀. Gradient de pression ∂p/∂x = -K = constante.</p>
+</div>
+<div class="card accent-green">
+  <div class="card-title green">🔧 Résolution</div>
+  <p>N-S stationnaire (∂V/∂t=0, V⃗=u(y)e⃗ₓ) donne :</p>
+  <div class="formula-box" style="text-align:left;">
+    <div class="formula" style="font-size:11.5px;line-height:2;">
+      (1) : 0 = -∂p/∂x + μ·∂²u/∂y²  →  ∂p/∂x = cte<br>
+      (2) : 0 = -∂p/∂y  →  p = p(x) seulement<br>
+      (3) : 0 = -∂p/∂z
+    </div>
+  </div>
+  <p>Intégration de (1) : u = -(Δp/μL)·y²/2 + C₁y + C₂</p>
+  <p>CL : u(0)=0 → C₂=0 ; u(h)=V₀ → C₁ = V₀/h + Δp·h/(2μL)</p>
+</div>
+<div class="formula-box">
+  <div class="formula">
+    <span class="highlight">u(y) = V₀/h · y + 1/(2μ) · ∂p/∂x · (y² - hy)</span>
+  </div>
+  <div class="formula-label">Profil de Couette-Poiseuille — superposition des deux effets</div>
+</div>
+<div class="grid-2" style="margin-top:12px;">
+  <div class="mini-card">
+    <div class="val">Couette pur</div>
+    <p style="font-size:11px;color:#c0cce0;margin-top:6px;">V₀ ≠ 0, ∂p/∂x = 0<br>Profil <strong>linéaire</strong></p>
+  </div>
+  <div class="mini-card">
+    <div class="val">Poiseuille plan</div>
+    <p style="font-size:11px;color:#c0cce0;margin-top:6px;">V₀ = 0, ∂p/∂x ≠ 0<br>Profil <strong>parabolique</strong></p>
+  </div>
+</div>
+<div class="btn-group">
+  <button class="toggle-btn btn-explication" onclick="togglePanel('p16-exp')">📖 Analyse du profil</button>
+  <button class="toggle-btn btn-exemple" onclick="togglePanel('p16-ex')">🧪 Cas particuliers</button>
+</div>
+<div class="expand-panel" id="p16-exp"><div class="expand-inner">
+  <h4>Analyse selon le signe de ∂p/∂x</h4>
+  <ul>
+    <li><strong>∂p/∂x &lt; 0 (Δp > 0) :</strong> gradient favorable, écoulement dans le sens de la plaque mobile → profil toujours positif</li>
+    <li><strong>∂p/∂x > 0 (Δp &lt; 0) :</strong> gradient adverse, peut créer une zone de reflux → point d'inflexion dans le profil</li>
+  </ul>
+  <h4>Condition de non-reflux</h4>
+  <p>La vitesse minimum se trouve là où du/dy = 0. Pour avoir u > 0 partout, il faut que |K/μ| &lt; 2V₀/h².</p>
+</div></div>
+<div class="expand-panel" id="p16-ex"><div class="expand-inner">
+  <h4>Cas 1 : Couette pur (V₀ ≠ 0, ∂p/∂x = 0)</h4>
+  <p>u(y) = V₀·y/h → profil linéaire</p>
+  <h4>Cas 2 : Poiseuille plan (V₀ = 0, grad p ≠ 0)</h4>
+  <p>u(y) = (1/2μ)·∂p/∂x·(y²-hy) = Δp/(2μL)·y(h-y) → parabole</p>
+  <p>Vitesse maximale au centre : u_max = Δp·h²/(8μL) à y = h/2</p>
+</div></div>`
+      },
+      {
+        id: 17, pages: "45–49",
+        title: "Écoulement de Poiseuille cylindrique",
+        tag: "application",
+        chapter: "Chap. 4",
+        content: () => `
+<div class="page-header">
+  <span class="page-tag tag-application">Solution exacte · Pages 45–49</span>
+  <h1 class="page-title">Écoulement de Poiseuille en conduite cylindrique</h1>
+  <p class="page-subtitle">Coordonnées cylindriques — Loi de Poiseuille</p>
+</div>
+<div class="card accent-left">
+  <div class="card-title">🔵 Équations en coordonnées cylindriques (r,θ,z)</div>
+  <p>Écoulement unidirectionnel suivant Oz dans une conduite de rayon a :</p>
+  <div class="formula-box" style="text-align:left;">
+    <div class="formula" style="font-size:11px;line-height:2.2;">
+      div V⃗ = 1/r·∂(ru)/∂r + 1/r·∂v/∂θ + ∂w/∂z = 0<br>
+      N-S(r) : ρ(du/dt - v²/r) = fᵣ - ∂p/∂r + μ(Δu - 2/r²·∂v/∂θ - u/r²)<br>
+      N-S(z) : ρ·dw/dt = fᵤ - ∂p/∂z + μΔw
+    </div>
+  </div>
+</div>
+<div class="card accent-green">
+  <div class="card-title green">🔧 Résolution de Poiseuille (conduite cylindrique)</div>
+  <p>V⃗ = w(r)e⃗ᵤ, fluide incompressible → ∂w/∂z = 0 → w = w(r). Les équations N-S donnent :</p>
+  <div class="formula-box">
+    <div class="formula">μ/r · d/dr(r·dw/dr) = ∂p/∂z = -Δp/L = cte</div>
+  </div>
+  <p>Intégration : w(r) = -Δp/(4μL)·r² + b·lnr + C</p>
+  <p>Pour lever l'indétermination : b=0 (axisymétrie). CL d'adhérence w(a)=0 :</p>
+</div>
+<div class="formula-box">
+  <div class="formula">
+    <span class="highlight">w(r) = Δp/(4μL) · (a² - r²) = w_max(1 - r²/a²)</span>
+  </div>
+  <div class="formula-label">Profil de vitesse parabolique — Écoulement de Poiseuille</div>
+</div>
+<div class="card accent-orange">
+  <div class="card-title orange">⚡ Loi de Poiseuille</div>
+  <div class="formula-box">
+    <div class="formula">
+      Qv = π·Δp·a⁴/(8μL) = <span class="highlight">π·Δp·D⁴/(128μL)</span>
+    </div>
+    <div class="formula-label">Débit volumique proportionnel à D⁴ (très sensible au rayon !)</div>
+  </div>
+  <div class="grid-2" style="margin-top:10px;">
+    <div class="mini-card"><div class="val">w_max = Δp·a²/(4μL)</div><div class="label">Vitesse max en r=0 (axe)</div></div>
+    <div class="mini-card"><div class="val">V̄ = w_max/2</div><div class="label">Vitesse moyenne = moitié du max</div></div>
+  </div>
+</div>
+<div class="btn-group">
+  <button class="toggle-btn btn-explication" onclick="togglePanel('p17-exp')">📖 Signification de D⁴</button>
+  <button class="toggle-btn btn-exemple" onclick="togglePanel('p17-ex')">🧪 Calcul de débit</button>
+  <button class="toggle-btn btn-quiz" onclick="togglePanel('p17-quiz')">❓ Quiz</button>
+</div>
+<div class="expand-panel" id="p17-exp"><div class="expand-inner">
+  <h4>Importance de la dépendance en D⁴</h4>
+  <p>Si le diamètre est divisé par 2 → le débit est divisé par 2⁴ = 16 ! C'est pourquoi le diamètre des artères est critique en médecine : une artère rétrécie de 30% (D → 0.7D) réduit le débit de (0.7)⁴ ≈ 24%.</p>
+  <h4>Condition de validité</h4>
+  <p>La loi de Poiseuille est valable uniquement en régime laminaire (Re &lt; 2000). En régime turbulent, le profil est plus aplati et le débit suit une loi différente (Darcy-Weisbach).</p>
+</div></div>
+<div class="expand-panel" id="p17-ex"><div class="expand-inner">
+  <h4>Exemple numérique</h4>
+  <p>Données : D = 10 mm, L = 1 m, Δp = 1000 Pa, μ(eau) = 10⁻³ Pa·s</p>
+  <p>Qv = π × 1000 × (0.01)⁴ / (128 × 10⁻³ × 1) = π × 1000 × 10⁻⁸ / (1.28×10⁻¹) = <strong>2.45×10⁻⁴ m³/s</strong></p>
+  <p>Vérification Re : V̄ = Qv/(π(D/2)²) ≈ 3.12 m/s, Re = 1000×3.12×0.01/10⁻³ ≈ 31200 → TURBULENT → Poiseuille non valable !</p>
+</div></div>
+<div class="expand-panel" id="p17-quiz"><div class="expand-inner">
+  <h4>❓ En Poiseuille cylindrique, la vitesse maximale est :</h4>
+  <div class="quiz-option" onclick="checkQuiz(this,'correct','p17q')">Au centre de la conduite (r=0), égale à 2× la vitesse moyenne</div>
+  <div class="quiz-option" onclick="checkQuiz(this,'wrong','p17q')">À la paroi (r=a)</div>
+  <div class="quiz-option" onclick="checkQuiz(this,'wrong','p17q')">Uniformément répartie</div>
+  <div class="quiz-feedback correct" id="p17q">✅ Le profil parabolique w(r) = w_max(1 - r²/a²) a son maximum en r=0 (axe). La vitesse moyenne V̄ = Qv/S = w_max/2, donc w_max = 2V̄.</div>
+</div></div>`
+      },
+      {
+        id: 18, pages: "50–52",
+        title: "Taylor-Couette",
+        tag: "application",
+        chapter: "Chap. 4",
+        content: () => `
+<div class="page-header">
+  <span class="page-tag tag-application">Solution exacte · Pages 50–52</span>
+  <h1 class="page-title">Écoulement de Taylor-Couette</h1>
+  <p class="page-subtitle">Fluide entre deux cylindres coaxiaux en rotation</p>
+</div>
+<div class="card accent-left">
+  <div class="card-title">📋 Configuration</div>
+  <p>Deux cylindres coaxiaux de rayons a et b (a &lt; b), tournant à des vitesses angulaires ωₐ et ωᵦ. Fluide visqueux incompressible entre eux.</p>
+  <p>Écoulement de révolution : V⃗ = v(r)·e⃗_θ (uniquement la composante tangentielle)</p>
+</div>
+<div class="card accent-green">
+  <div class="card-title green">🔧 Résolution</div>
+  <p>En négligeant les forces de volume, N-S en coordonnées cylindriques donne :</p>
+  <div class="formula-box" style="text-align:left;">
+    <div class="formula" style="font-size:11px;line-height:2;">
+      (8) : -ρv²/r = -∂p/∂r   [force centripète = gradient de pression]<br>
+      (9) : ∂/∂r(r·∂v/∂r) - v/r = 0   →   v = Ar + B/r
+    </div>
+  </div>
+  <p>Conditions aux limites : v(a) = a·ωₐ et v(b) = b·ωᵦ</p>
+</div>
+<div class="formula-box">
+  <div class="formula" style="font-size:12px;">
+    <span class="highlight">v(r) = (b²ωᵦ - a²ωₐ)/(b²-a²) · r + a²b²(ωₐ-ωᵦ)/(b²-a²) · 1/r</span>
+  </div>
+  <div class="formula-label">Profil de vitesse entre les deux cylindres</div>
+</div>
+<div class="card accent-orange">
+  <div class="card-title orange">⚗️ Contrainte tangentielle et viscosimètre</div>
+  <div class="formula-box">
+    <div class="formula">
+      τ_rθ = -2μa²b²(ωₐ-ωᵦ)/(b²-a²) · 1/r²<br><br>
+      Γ⃗ₐ = 4πμa²b²(ωᵦ-ωₐ)/(b²-a²) · e⃗ᵤ
+    </div>
+    <div class="formula-label">Couple de frottement par unité de longueur sur le cylindre de rayon a</div>
+  </div>
+  <div class="highlight-box">
+    <p><strong>Application :</strong> En mesurant Γ⃗ₐ ou Γ⃗ᵦ avec ωₐ, ωᵦ, a, b connus → on peut calculer μ (<strong>viscosimètre de Couette</strong>)</p>
+  </div>
+</div>
+<div class="btn-group">
+  <button class="toggle-btn btn-explication" onclick="togglePanel('p18-exp')">📖 Instabilité de Taylor</button>
+</div>
+<div class="expand-panel" id="p18-exp"><div class="expand-inner">
+  <h4>Instabilité de Taylor-Couette</h4>
+  <p>Quand la vitesse de rotation augmente, l'écoulement purement azimutal devient instable et des <em>toroïdes de Taylor</em> apparaissent (rouleaux contrarotatifs). C'est l'une des instabilités hydrodynamiques les mieux étudiées.</p>
+  <p>Le nombre de Taylor Ta = ωₐ·a·(b-a)³/ν² gouverne cette transition. En dessous d'un Ta critique ≈ 1700 : écoulement laminaire; au-dessus : formation des rouleaux.</p>
+</div></div>`
+      }
+    ]
+  },
+  {
+    title: "Régimes & Pertes de Charge",
+    pages: [
+      {
+        id: 19, pages: "53–54",
+        title: "Régimes d'écoulement",
+        tag: "theory",
+        chapter: "Chap. 5",
+        content: () => `
+<div class="page-header">
+  <span class="page-tag tag-theory">Régimes · Pages 53–54</span>
+  <h1 class="page-title">Différents régimes d'écoulements</h1>
+  <p class="page-subtitle">Expériences de Reynolds (1883) — Laminaire vs Turbulent</p>
+</div>
+<div class="card accent-left">
+  <div class="card-title">🔬 Expériences de Reynolds (1883)</div>
+  <p>En utilisant un filet coloré dans une conduite cylindrique avec différents fluides et diamètres, Reynolds a mis en évidence deux régimes distincts et identifié le paramètre de contrôle : le nombre de Reynolds.</p>
+</div>
+<div class="card accent-green">
+  <div class="card-title green">🌊 Régimes d'écoulement</div>
+  <div class="reynolds-scale">
+    <div class="re-lam">Laminaire (Re &lt; 2000)</div>
+    <div class="re-trans">Transition (2000–3000)</div>
+    <div class="re-turb">Turbulent (Re &gt; 3000)</div>
+  </div>
+  <table class="data-table" style="margin-top:12px;">
+    <tr><th>Caractéristique</th><th>Laminaire</th><th>Turbulent</th></tr>
+    <tr><td>Profil de vitesse</td><td>Parabolique (Poiseuille)</td><td>Aplati (loi des 1/7)</td></tr>
+    <tr><td>Pertes de charge</td><td>Proportionnelles à v</td><td>Proportionnelles à v²</td></tr>
+    <tr><td>Échanges thermiques</td><td>Faibles (conduction)</td><td>Forts (convection)</td></tr>
+    <tr><td>Visualisation filet</td><td>Droit, régulier</td><td>Chaotique, dispersé</td></tr>
+    <tr><td>Formule</td><td>f = 64/Re (Hagen-Poiseuille)</td><td>f = Colebrook-White</td></tr>
+  </table>
+</div>
+<div class="formula-box">
+  <div class="formula">Re = ρ·v_moy·D/μ = <span class="highlight">v_moy·D/ν</span></div>
+  <div class="formula-label">Rappel — ν [m²/s] = μ/ρ : viscosité cinématique</div>
+</div>
+<div class="btn-group">
+  <button class="toggle-btn btn-explication" onclick="togglePanel('p19-exp')">📖 Turbulence</button>
+  <button class="toggle-btn btn-quiz" onclick="togglePanel('p19-quiz')">❓ Quiz</button>
+</div>
+<div class="expand-panel" id="p19-exp"><div class="expand-inner">
+  <h4>Qu'est-ce que la turbulence ?</h4>
+  <p>La turbulence désigne l'état de l'écoulement d'un fluide dans lequel la vitesse présente en tout point un caractère <em>tourbillonnaire</em>. La vitesse fluctue de façon aléatoire dans le temps et l'espace.</p>
+  <h4>Caractéristiques</h4>
+  <ul>
+    <li>Tridimensionnelle et instationnaire</li>
+    <li>Présence d'une cascade d'échelles tourbillonnaires</li>
+    <li>Augmentation des échanges de chaleur et de matière</li>
+    <li>Difficilement modélisable analytiquement → DNS, RANS, LES</li>
+  </ul>
+  <h4>Loi de composition (vitesse turbulente)</h4>
+  <p>V(t) = V̄ + v'(t) : décomposition de Reynolds (vitesse moyenne + fluctuation)</p>
+</div></div>
+<div class="expand-panel" id="p19-quiz"><div class="expand-inner">
+  <h4>❓ Pour Re = 500 dans une conduite, l'écoulement est :</h4>
+  <div class="quiz-option" onclick="checkQuiz(this,'correct','p19q')">Laminaire</div>
+  <div class="quiz-option" onclick="checkQuiz(this,'wrong','p19q')">Transitoire</div>
+  <div class="quiz-option" onclick="checkQuiz(this,'wrong','p19q')">Turbulent</div>
+  <div class="quiz-feedback correct" id="p19q">✅ Re = 500 &lt; 2000 → régime laminaire. Le profil de vitesse est parabolique (Poiseuille) et les pertes de charge sont proportionnelles à la vitesse.</div>
+</div></div>`
+      },
+      {
+        id: 20, pages: "55",
+        title: "Pertes de charge",
+        tag: "application",
+        chapter: "Chap. 5",
+        content: () => `
+<div class="page-header">
+  <span class="page-tag tag-application">Pertes de charge · Page 55</span>
+  <h1 class="page-title">Pertes de Charge</h1>
+  <p class="page-subtitle">Dégradation d'énergie dans les écoulements réels</p>
+</div>
+<div class="card accent-left">
+  <div class="card-title">🔍 Observations</div>
+  <div class="highlight-box orange">
+    <p>La pression d'un liquide réel <strong>diminue</strong> tout au long d'une canalisation, même si elle est horizontale et de section uniforme — contrairement à ce que prédirait Bernoulli pour un fluide parfait.</p>
+  </div>
+  <p style="font-size:13px;color:#c0cce0;line-height:1.7;margin-top:10px;">La pression diminue également après le passage à travers un coude, une vanne ou un rétrécissement.</p>
+</div>
+<div class="card accent-green">
+  <div class="card-title green">📚 Types de pertes de charge</div>
+  <div class="grid-2">
+    <div class="mini-card">
+      <div class="val" style="font-size:12px;">Pertes linéaires (régulières)</div>
+      <p style="font-size:11px;color:#c0cce0;margin-top:6px;line-height:1.5;">Dues aux frottements sur les parois de la canalisation droite. Dépendent de la longueur, du diamètre et du régime.</p>
+    </div>
+    <div class="mini-card">
+      <div class="val" style="font-size:12px;color:var(--orange);">Pertes singulières (locales)</div>
+      <p style="font-size:11px;color:#c0cce0;margin-top:6px;line-height:1.5;">Dues aux "accidents" de parcours : coudes, vannes, élargissements, rétrécissements, jonctions…</p>
+    </div>
+  </div>
+</div>
+<div class="card accent-orange">
+  <div class="card-title orange">📐 Formules des pertes de charge</div>
+  <table class="data-table">
+    <tr><th>Type</th><th>Formule</th><th>Remarque</th></tr>
+    <tr><td>Linéaire (Darcy-Weisbach)</td><td>ΔpL = f·(L/D)·ρV²/2</td><td>f = 64/Re (laminaire)</td></tr>
+    <tr><td>Linéaire laminaire</td><td>ΔpL = 128μLQ/(πD⁴)</td><td>Loi de Hagen-Poiseuille</td></tr>
+    <tr><td>Singulière</td><td>ΔpS = K·ρV²/2</td><td>K = coefficient singulier</td></tr>
+    <tr><td>En hauteur</td><td>hL = ΔpL/(ρg)</td><td>Hauteur de perte [m]</td></tr>
+  </table>
+</div>
+<div class="formula-box">
+  <div class="formula">
+    Bernoulli généralisé : p₁ + ρgz₁ + ρv₁²/2 = p₂ + ρgz₂ + ρv₂²/2 + <span class="red">ΔpL</span>
+  </div>
+  <div class="formula-label">Bernoulli avec pertes de charge pour fluide réel</div>
+</div>
+<div class="btn-group">
+  <button class="toggle-btn btn-explication" onclick="togglePanel('p20-exp')">📖 Facteur de frottement de Darcy</button>
+  <button class="toggle-btn btn-exemple" onclick="togglePanel('p20-ex')">🧪 Calcul de perte de charge</button>
+</div>
+<div class="expand-panel" id="p20-exp"><div class="expand-inner">
+  <h4>Facteur de frottement f de Darcy-Weisbach</h4>
+  <ul>
+    <li><strong>Laminaire (Re &lt; 2000) :</strong> f = 64/Re (théorique, exact)</li>
+    <li><strong>Turbulent lisse (3000 &lt; Re &lt; 10⁵) :</strong> f = 0.316·Re⁻⁰·²⁵ (Blasius)</li>
+    <li><strong>Turbulent général :</strong> Colebrook-White (implicite, diagramme de Moody)</li>
+  </ul>
+  <h4>Équation de Colebrook-White</h4>
+  <p>1/√f = -2·log(ε/(3.7D) + 2.51/(Re·√f))</p>
+  <p>où ε est la rugosité absolue des parois</p>
+</div></div>
+<div class="expand-panel" id="p20-ex"><div class="expand-inner">
+  <h4>Exemple : Conduite horizontale</h4>
+  <p>Données : D = 50 mm, L = 10 m, V = 0.5 m/s, ν = 10⁻⁶ m²/s (eau)</p>
+  <p>Re = VD/ν = 0.5×0.05/10⁻⁶ = 25 000 → turbulent</p>
+  <p>Blasius : f = 0.316×25000⁻⁰·²⁵ = 0.316/7.07 = 0.0447</p>
+  <p>ΔpL = f(L/D)(ρV²/2) = 0.0447×(10/0.05)×(1000×0.25/2) = 0.0447×200×125 = <strong>1118 Pa</strong></p>
+</div></div>`
+      }
+    ]
+  }
+];
+
+const courseImageRanges = [
+  [1, 2],
+  [3, 4],
+  [5, 7],
+  [8, 8],
+  [9, 10],
+  [11, 11],
+  [12, 14],
+  [15, 16],
+  [17, 18],
+  [19, 22],
+  [23, 27],
+  [28, 30],
+  [31, 34],
+  [35, 35],
+  [36, 36],
+  [37, 39],
+  [40, 44],
+  [45, 49],
+  [50, 52],
+  [53, 54],
+  [55, 55]
+];
+
+const courseImageBase = 'Partie1/Mecanique des fluides  avanc\u00e9e partie 1_pages-to-jpg-';
+
+function getCourseImagesForPage(pageIdx) {
+  const range = courseImageRanges[pageIdx];
+  if (!range) return [];
+  const [start, end] = range;
+  const images = [];
+  for (let n = start; n <= end; n += 1) {
+    images.push({
+      coursePage: n,
+      file: `${courseImageBase}${String(n).padStart(4, '0')}.jpg`
+    });
+  }
+  return images;
+}
+
+function renderCourseImages(pageIdx, pageTitle) {
+  const images = getCourseImagesForPage(pageIdx);
+  if (!images.length) return '';
+  const pagesLabel = images.map(img => img.coursePage).join(', ');
+  const cards = images.map(img => `
+<figure class="course-image-item">
+  <img src="${encodeURI(img.file)}" alt="Support du cours ${pageTitle} - page ${img.coursePage}" loading="lazy" decoding="async">
+  <figcaption>Page du cours ${img.coursePage}</figcaption>
+</figure>`).join('');
+
+  return `
+<section class="course-images-wrap card accent-purple">
+  <div class="card-title purple">Images du cours source</div>
+  <p>Pages PDF associ\u00e9es : ${pagesLabel}</p>
+  <div class="course-images-grid">${cards}</div>
+</section>`;
+}
+
+let courseImageHoverPreview = null;
+
+function ensureCourseImageHoverPreview() {
+  if (courseImageHoverPreview) return;
+  courseImageHoverPreview = document.createElement('div');
+  courseImageHoverPreview.className = 'course-image-hover-preview';
+  courseImageHoverPreview.innerHTML = '<img alt="">';
+  document.body.appendChild(courseImageHoverPreview);
+}
+
+function showCourseImageHoverPreview(src, alt) {
+  ensureCourseImageHoverPreview();
+  const previewImg = courseImageHoverPreview.querySelector('img');
+  previewImg.src = src;
+  previewImg.alt = alt || '';
+  courseImageHoverPreview.classList.add('show');
+}
+
+function hideCourseImageHoverPreview() {
+  if (!courseImageHoverPreview) return;
+  courseImageHoverPreview.classList.remove('show');
+}
+
+function bindCourseImageHoverPreview() {
+  ensureCourseImageHoverPreview();
+  const images = document.querySelectorAll('.course-image-item img');
+  images.forEach(img => {
+    img.addEventListener('mouseenter', () => {
+      showCourseImageHoverPreview(img.currentSrc || img.src, img.alt);
+    });
+    img.addEventListener('mouseleave', hideCourseImageHoverPreview);
+  });
+}
+
+// ─────────────────────────────────────────────────────────────
+// NAVIGATION & RENDERING
+// ─────────────────────────────────────────────────────────────
+let currentPageIdx = 0;
+const allPages = [];
+chapters.forEach(ch => ch.pages.forEach(p => allPages.push(p)));
+
+function buildNav() {
+  const nav = document.getElementById('sidebarNav');
+  nav.innerHTML = '';
+  chapters.forEach((ch, ci) => {
+    const group = document.createElement('div');
+    group.className = 'chapter-group';
+    const header = document.createElement('div');
+    header.className = 'chapter-header';
+    header.innerHTML = `<span class="chapter-arrow" id="arr-${ci}">▼</span> ${ch.title}`;
+    header.onclick = () => toggleChapter(ci);
+    const pages = document.createElement('div');
+    pages.className = 'chapter-pages';
+    pages.id = `ch-${ci}`;
+    ch.pages.forEach(p => {
+      const item = document.createElement('div');
+      item.className = 'nav-item' + (p.id === currentPageIdx ? ' active' : '');
+      item.id = `nav-${p.id}`;
+      item.innerHTML = `<span class="page-num">p.${p.pages}</span>${p.title}`;
+      item.onclick = () => goToPage(p.id);
+      pages.appendChild(item);
+    });
+    group.appendChild(header);
+    group.appendChild(pages);
+    nav.appendChild(group);
+    if(ci < chapters.length-1) {
+      const div = document.createElement('div');
+      div.className = 'chapter-divider';
+      nav.appendChild(div);
+    }
+  });
+}
+
+function toggleChapter(ci) {
+  const el = document.getElementById(`ch-${ci}`);
+  const arr = document.getElementById(`arr-${ci}`);
+  if(el.style.display === 'none') { el.style.display=''; arr.textContent='▼'; }
+  else { el.style.display='none'; arr.textContent='►'; }
+}
+
+function goToPage(idx) {
+  currentPageIdx = idx;
+  renderPage();
+  updateNav();
+  updateProgress();
+  window.scrollTo?.(0,0);
+  document.getElementById('content').scrollTop = 0;
+}
+
+function renderPage() {
+  const page = allPages[currentPageIdx];
+  if(!page) return;
+  const pageContent = document.getElementById('pageContent');
+  hideCourseImageHoverPreview();
+  pageContent.innerHTML = page.content();
+  pageContent.insertAdjacentHTML('beforeend', renderCourseImages(currentPageIdx, page.title));
+  bindCourseImageHoverPreview();
+  document.getElementById('breadChapter').textContent = page.chapter || '';
+  document.getElementById('breadPage').textContent = page.title;
+  document.getElementById('pageCounter').textContent = `${currentPageIdx+1} / ${allPages.length}`;
+  // Re-render MathJax if needed
+}
+
+function updateNav() {
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  const el = document.getElementById(`nav-${currentPageIdx}`);
+  if(el) { el.classList.add('active'); el.scrollIntoView({block:'nearest'}); }
+}
+
+function updateProgress() {
+  const pct = ((currentPageIdx+1)/allPages.length)*100;
+  document.getElementById('progressFill').style.width = pct+'%';
+}
+
+function prevPage() { if(currentPageIdx > 0) goToPage(currentPageIdx-1); }
+function nextPage() { if(currentPageIdx < allPages.length-1) goToPage(currentPageIdx+1); }
+
+function togglePanel(id) {
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.classList.toggle('open');
+}
+
+function checkQuiz(el, type, feedbackId) {
+  const container = el.parentNode;
+  container.querySelectorAll('.quiz-option').forEach(o => { o.classList.remove('correct','wrong'); o.style.pointerEvents='none'; });
+  el.classList.add(type);
+  const fb = document.getElementById(feedbackId);
+  if(fb) { fb.className = 'quiz-feedback show ' + type; }
+}
+
+function filterNav(val) {
+  const v = val.toLowerCase();
+  document.querySelectorAll('.nav-item').forEach(el => {
+    el.style.display = el.textContent.toLowerCase().includes(v) ? '' : 'none';
+  });
+}
+
+// Keyboard navigation
+document.addEventListener('keydown', e => {
+  if(e.key==='ArrowRight' || e.key==='ArrowDown') nextPage();
+  if(e.key==='ArrowLeft' || e.key==='ArrowUp') prevPage();
+});
+
+// Init
+buildNav();
+renderPage();
+updateProgress();
+</script>
+</body>
+</html>
